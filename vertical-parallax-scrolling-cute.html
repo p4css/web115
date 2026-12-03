@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff2d5">
+  <meta name="description" content="一路向下捲動，羊流從視窗上緣沿著中央道路騎到下緣，兩旁的動物往上掠過。">
+  <title>羊流出發！｜臺北直向視差騎行</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #392346;
+      --paper: #fff3d9;
+      --butter: #ffdb70;
+      --mint: #c4dfad;
+      --peach: #ffc9ac;
+      --edge: clamp(1rem, 6vw, 6rem);
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    a { color: inherit; }
+    img { display: block; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #7748a2; outline-offset: 4px; }
+
+    .panel, .stage {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .opening, .closing {
+      display: grid;
+      align-items: center;
+      padding-inline: var(--edge);
+      background: radial-gradient(#814b471e 1px, transparent 1px) 0 0 / 11px 11px, var(--paper);
+    }
+
+    .opening { grid-template-columns: minmax(0, 41fr) minmax(0, 59fr); gap: clamp(1rem, 3vw, 3rem); }
+
+    .masthead {
+      position: absolute;
+      z-index: 1;
+      top: clamp(.75rem, 3.5vh, 2.25rem);
+      inset-inline: var(--edge);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .8rem;
+      font-size: clamp(.72rem, 1.3vw, .95rem);
+      font-weight: 750;
+      letter-spacing: .08em;
+    }
+
+    .masthead a { text-underline-offset: .25em; }
+
+    .intro, .outro { position: relative; z-index: 1; }
+    .intro h1, .outro h2 {
+      font-size: clamp(3.4rem, min(8.4vw, 17vh), 9rem);
+      line-height: 1.06;
+      letter-spacing: -.08em;
+      font-weight: 950;
+    }
+
+    .intro h1 span { display: block; color: #aa4258; }
+
+    .intro p, .outro p {
+      margin-top: .85rem;
+      max-width: 25ch;
+      font-size: clamp(.95rem, 1.5vw, 1.25rem);
+      line-height: 1.7;
+      font-weight: 650;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      gap: .65rem;
+      margin-top: clamp(.9rem, 3.5vh, 2.25rem);
+      padding: .6rem 1.1rem;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      background: var(--butter);
+      box-shadow: 3px 4px 0 var(--ink);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .action:hover { background: #ffd1ad; }
+
+    .cover {
+      position: relative;
+      height: min(70vh, 50vw);
+      min-height: 15rem;
+      overflow: hidden;
+      isolation: isolate;
+      border: 3px solid var(--ink);
+      border-radius: 45% 43% 12% 14% / 30% 31% 11% 10%;
+      background: #e0d2f2;
+      box-shadow: 6px 8px 0 var(--ink);
+    }
+
+    .cover img, .scene-art img, .farewell img, .sun, .ground {
+      position: absolute;
+      max-width: none;
+    }
+
+    .sun {
+      width: clamp(3rem, 12vw, 12rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #ffd97c;
+    }
+
+    .cover .sun { top: 10%; right: 10%; width: 32%; }
+    .cover-mountains { bottom: 17%; left: -5%; width: 112%; }
+    .cover-city { bottom: 17%; left: 0; width: 70%; }
+    .cover .ground { inset: 82% 0 0; background: #acc58a; border-top: 2px solid var(--ink); }
+
+    .cover-rider {
+      right: 6%;
+      bottom: 7%;
+      width: min(49%, 40vh);
+      transform: rotate(-5deg);
+      filter: drop-shadow(3px 5px 0 #68476344);
+    }
+
+    .rider {
+      position: absolute;
+      container-type: inline-size;
+    }
+
+    .rider > img {
+      position: relative;
+      width: 100%;
+      height: auto;
+    }
+
+    .neck-towel {
+      position: absolute;
+      top: 49%;
+      left: 56%;
+      width: 50%;
+      font-size: .75rem;
+      font-size: clamp(.58rem, 6.2cqw, 1.32rem);
+      line-height: 1;
+    }
+
+    .neck-towel::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: -.08em;
+      left: -.85em;
+      width: 1.1em;
+      height: .74em;
+      transform: rotate(20deg);
+      border: 1px solid #71394f;
+      border-radius: 45% 30% 48% 36%;
+      background: linear-gradient(#ffdf77 48%, #ed8d35 48%);
+    }
+
+    .towel-tail {
+      display: block;
+      position: relative;
+      min-width: 4.45em;
+      padding: .31em .24em .34em;
+      border: 1px solid #71394f;
+      border-radius: 14% 5% 12% 8% / 60% 20% 26% 25%;
+      background: linear-gradient(#ef9748 0 19%, #ffdc79 19% 81%, #f59f47 81%);
+      box-shadow: inset 0 1px 0 #ffedb1, 1px 2px 0 #71394f42;
+      color: #57263b;
+      font-weight: 950;
+      letter-spacing: -.05em;
+      text-align: center;
+      white-space: nowrap;
+      transform: rotate(-7deg);
+      transform-origin: .12em 35%;
+    }
+
+    .towel-tail::after {
+      content: "";
+      position: absolute;
+      top: 13%;
+      bottom: 13%;
+      left: 100%;
+      width: .24em;
+      background: repeating-linear-gradient(to bottom, #bc682f 0 1px, transparent 1px 3px);
+    }
+
+    .stage.is-riding .towel-tail {
+      animation: towel-flutter .48s ease-in-out infinite;
+    }
+
+    @keyframes towel-flutter {
+      0%, 100% { transform: rotate(-9deg) skewY(1deg) scaleX(.97); }
+      38% { transform: rotate(7deg) skewY(-5deg) scaleX(1.02); }
+      68% { transform: rotate(-4deg) skewY(4deg); }
+    }
+
+    .cover-elephant { left: 6%; bottom: 6%; width: 24%; transform: rotate(5deg); }
+    .cover-panda { left: 24%; bottom: 2%; width: 17%; transform: rotate(-8deg); }
+    .cover-goats { left: 10%; bottom: 22%; width: 29%; transform: rotate(-5deg); }
+
+    /* The long section scrolls vertically while its scene is pinned to top: 0. */
+    .ride { height: 10000vh; }
+    .stage {
+      --viewport-unit: 1vh;
+      --road-width: clamp(9rem, 34vw, 29rem);
+      --road-gap: clamp(.45rem, 2vw, 1.7rem);
+      position: sticky;
+      top: 0;
+      background: #c6dba6;
+    }
+    @supports (height: 100dvh) {
+      .stage { --viewport-unit: 1dvh; height: 100dvh; }
+    }
+
+    .scene-art, .farewell { position: absolute; inset: 0; pointer-events: none; }
+
+    .roadside {
+      --verge-repeat: calc(24 * var(--viewport-unit));
+      position: absolute;
+      inset-block: 0 calc(-1 * var(--verge-repeat));
+      width: calc((100% - var(--road-width)) / 2);
+      background:
+        radial-gradient(ellipse, #90b0724f 0 52%, transparent 58%) 10% 2vh / 24% 9vh no-repeat,
+        radial-gradient(ellipse, #e6edbc 0 52%, transparent 56%) 90% 7vh / 28% 10vh no-repeat,
+        radial-gradient(ellipse, #78935d38 0 53%, transparent 60%) 46% 15vh / 20% 5vh no-repeat,
+        radial-gradient(#67835337 .75px, transparent 1px) 4px 5px / 17px 21px;
+      background-repeat: repeat-y;
+      background-size: 32% var(--verge-repeat), 34% var(--verge-repeat), 18% var(--verge-repeat), 17px var(--verge-repeat);
+      transform: translateY(var(--verge-y, 0px));
+    }
+
+    .roadside--left { left: 0; }
+    .roadside--right { right: 0; scale: -1 1; }
+
+    .scene-mountains, .scene-city {
+      width: min(28vw, 25rem);
+      opacity: .52;
+    }
+
+    .scene-mountains { top: -2vh; left: -3vw; }
+    .scene-city {
+      top: -7vh;
+      right: -2.5vw;
+    }
+
+    .road {
+      position: absolute;
+      inset-block: 0;
+      left: 50%;
+      width: var(--road-width);
+      overflow: hidden;
+      transform: translateX(-50%);
+      border-inline: 2px solid #7e5a5d;
+      box-shadow: 0 0 0 clamp(.25rem, .65vw, .6rem) #f3edc3;
+      background:
+        radial-gradient(#9e6c652e .75px, transparent 1.1px) 4px 5px / 11px 14px,
+        linear-gradient(90deg, #b68577 0%, #dfb69b 8% 92%, #b68577 100%);
+    }
+
+    .road-texture {
+      --stripe-repeat: calc(14 * var(--viewport-unit));
+      --stripe-length: calc(6 * var(--viewport-unit));
+      position: absolute;
+      inset: 0 0 calc(-1 * var(--stripe-repeat));
+      background:
+        repeating-linear-gradient(180deg, #fff1cf 0 var(--stripe-length), transparent var(--stripe-length) var(--stripe-repeat))
+        center top / clamp(3px, .65vw, 7px) 100% no-repeat;
+    }
+
+    .scene-rider {
+      z-index: 2;
+      top: 0;
+      left: 50%;
+      width: min(calc(var(--road-width) * .60), calc(27 * var(--viewport-unit)), 17rem);
+      transform: translateX(-50%);
+      transform-origin: 50% 85%;
+      filter: drop-shadow(2px 6px 0 #5940594a);
+    }
+
+    .scene-rider .neck-towel { top: 43%; left: 53%; }
+
+    .animal {
+      position: absolute;
+      top: calc(var(--start) * 1%);
+      z-index: 3;
+      --setback: 0vw;
+      --curb: calc(50% + var(--road-width) / 2 + var(--road-gap) + var(--setback));
+      width: min(var(--animal-width), var(--animal-limit), calc(100% - var(--curb) - .3rem));
+      height: var(--animal-height);
+      transform: translate3d(0, calc(-50% + var(--crowd-y, 0px)), 0);
+      --clap-delay: 0s;
+    }
+
+    .animal[data-side="left"] { right: var(--curb); }
+    .animal[data-side="right"] { left: var(--curb); }
+    .animal img {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      filter: drop-shadow(2px 3px 0 #67466927);
+    }
+    .elephant { --animal-width: 23vw; --animal-height: 33%; --animal-limit: 40vh; }
+    .tiger { --animal-width: 19vw; --animal-height: 23%; --animal-limit: 28vh; --clap-delay: -.12s; }
+    .giraffe { --animal-width: 19vw; --animal-height: 39%; --animal-limit: 32vh; --clap-delay: -.24s; }
+    .panda { --animal-width: 21vw; --animal-height: 29%; --animal-limit: 34vh; --clap-delay: -.36s; }
+    .animal-clap { opacity: 0; }
+
+    .is-riding .animal.is-cheering .animal-idle,
+    .is-riding .animal.is-cheering .animal-clap {
+      animation: applause .56s steps(1, end) var(--clap-delay) infinite;
+    }
+    .is-riding .animal.is-cheering .animal-clap { animation-direction: reverse; }
+
+    @keyframes applause {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .family {
+      --animal-width: 20vw;
+      --animal-limit: 32vh;
+      --animal-height: var(--family-height, 22%);
+    }
+
+    .family > :is(.family-art, .flag-bearer) { transform-origin: center bottom; }
+    .is-riding .family.is-cheering > :is(.family-art, .flag-bearer) {
+      animation: family-cheer .58s ease-in-out var(--clap-delay) infinite;
+    }
+
+    .family--flag { container-type: size; }
+
+    /* Size the mount to the visible sprite so the pole stays in the paw on any screen. */
+    .flag-bearer {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      translate: -50% 0;
+      width: min(100%, calc(100cqh * var(--sprite-ratio)));
+      aspect-ratio: var(--sprite-ratio);
+    }
+
+    .flag-bearer--bear {
+      --sprite-ratio: 344 / 351;
+      --paw-x: 11%;
+      --paw-y: 37%;
+      --flag-angle: -9deg;
+      --cloth: #ffdc80;
+      --cloth-trim: #d8795b;
+    }
+
+    .flag-bearer--orangutan {
+      --sprite-ratio: 354 / 327;
+      --paw-x: 74%;
+      --paw-y: 23%;
+      --flag-angle: 10deg;
+      --cloth: #bee5bd;
+      --cloth-trim: #658b72;
+    }
+
+    .parade-flag {
+      position: absolute;
+      top: var(--paw-y);
+      left: var(--paw-x);
+      font-size: clamp(.63rem, 1.35vw, 1.05rem);
+      transform: rotate(var(--flag-angle));
+      z-index: 1;
+    }
+
+    .parade-flag::before {
+      content: "";
+      position: absolute;
+      top: -6.3em;
+      left: -.09em;
+      width: .17em;
+      height: 6.82em;
+      border-radius: 1em;
+      background: #815349;
+      box-shadow: inset 1px 0 #f9d294;
+    }
+
+    .flag-cloth {
+      position: absolute;
+      top: -6.05em;
+      left: .06em;
+      padding: .32em .22em .48em;
+      border: 1px solid var(--ink);
+      border-bottom: .24em solid var(--cloth-trim);
+      border-radius: .12em .16em .26em .12em;
+      background: var(--cloth);
+      box-shadow: inset 0 .2em 0 #ffffff58, 1px 2px 0 #67466932;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      white-space: nowrap;
+      letter-spacing: .04em;
+      font-weight: 900;
+      line-height: 1;
+      transform-origin: top left;
+    }
+
+    .flag-bearer--bear .flag-cloth {
+      right: .07em;
+      left: auto;
+      transform-origin: top right;
+    }
+
+    .is-riding .is-cheering .parade-flag { animation: wave-flag .72s ease-in-out infinite alternate; }
+    .is-riding .is-cheering .flag-cloth { animation: ripple-flag .61s ease-in-out infinite alternate; }
+
+    @keyframes wave-flag {
+      from { transform: rotate(calc(var(--flag-angle) - 4deg)); }
+      to { transform: rotate(calc(var(--flag-angle) + 7deg)); }
+    }
+
+    @keyframes ripple-flag {
+      from { transform: skewY(-5deg) scaleX(.94); }
+      to { transform: skewY(5deg) scaleX(1.03); }
+    }
+
+    .is-riding .family.is-cheering::after {
+      content: "";
+      position: absolute;
+      inset: -3% 12% 62%;
+      background:
+        radial-gradient(ellipse, #fff3aa 0 54%, #a15d48 55% 66%, transparent 70%) 10% 67% / 9% 30% no-repeat,
+        radial-gradient(ellipse, #fff3aa 0 54%, #a15d48 55% 66%, transparent 70%) 79% 18% / 8% 28% no-repeat,
+        radial-gradient(ellipse, #fff3aa 0 54%, #a15d48 55% 66%, transparent 70%) 93% 55% / 9% 30% no-repeat;
+      animation: cheer-marks .58s ease-out var(--clap-delay) infinite;
+    }
+
+    @keyframes family-cheer {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: translateY(-4%) rotate(2deg); }
+    }
+
+    @keyframes cheer-marks {
+      0%, 100% { opacity: 0; transform: translateY(3%) scale(.78); }
+      48% { opacity: 1; transform: translateY(-9%) scale(1.05); }
+    }
+
+    .ride-header {
+      position: absolute;
+      z-index: 4;
+      top: clamp(.65rem, 3vh, 2rem);
+      inset-inline: var(--edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      font-size: clamp(.7rem, 1.3vw, .95rem);
+      font-weight: 800;
+    }
+
+    .ride-header span, .ride-header a {
+      padding: .4rem .65rem;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      background: var(--paper);
+    }
+
+    .ride-header a { text-underline-offset: .18em; }
+
+    .ride-nav {
+      --nav-inset: clamp(.4rem, 2vw, 1.6rem);
+      position: absolute;
+      z-index: 4;
+      left: var(--nav-inset);
+      width: min(24rem, calc((100% - var(--road-width)) / 2 - 2 * var(--nav-inset)));
+      bottom: clamp(.5rem, 2.5vh, 2rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 4ch;
+      align-items: start;
+      gap: .7rem;
+      padding: .65rem .95rem .1rem;
+      border: 2px solid var(--ink);
+      border-radius: 1rem;
+      background: var(--paper);
+      box-shadow: 3px 4px 0 var(--ink);
+    }
+    .ride-nav[hidden] { display: none; }
+
+    .route-progress {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 5px;
+      margin-top: .23rem;
+      border: 0;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #e8d5c3;
+      color: #ad4d63;
+    }
+    .route-progress::-webkit-progress-bar { background: #e8d5c3; }
+    .route-progress::-webkit-progress-value { background: #ad4d63; }
+    .route-progress::-moz-progress-bar { background: #ad4d63; }
+
+    .route-stops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 .65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .route-stops button {
+      min-height: 40px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: clamp(.68rem, 1.6vw, .9rem);
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .route-stops button:hover, .route-stops button[aria-current] {
+      color: #9e3551;
+      text-decoration: underline;
+      text-underline-offset: .22em;
+    }
+    .ride-percent { text-align: right; font: 800 .76rem ui-monospace, monospace; }
+
+    @media (max-width: 850px) {
+      .ride-nav { grid-template-columns: minmax(0, 1fr); gap: .1rem; padding: .45rem .5rem; }
+      .ride-percent { grid-row: 1; text-align: left; }
+      .route-stops { column-gap: .42rem; }
+      .route-stops button { min-height: 34px; white-space: nowrap; }
+    }
+
+    .closing { background-color: #fde1b7; }
+    .outro { align-self: start; margin-top: 19vh; }
+    .closing .sun { top: 18%; right: 17%; }
+    .farewell-mountains { left: -5%; bottom: 0; width: max(110%, 93vh); }
+    .farewell-panda { right: 11%; bottom: 6%; height: min(29%, 27vw); transform: rotate(8deg); }
+    .farewell-tiger { right: 31%; bottom: 5%; height: min(23%, 24vw); transform: rotate(-7deg); }
+    .farewell-capybaras { left: 6%; bottom: 4%; width: min(29%, 44vh); }
+    .farewell-rabbits { left: 34%; bottom: 8%; width: min(17%, 29vh); transform: rotate(-6deg); }
+
+    @media (max-width: 650px) {
+      .opening {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+        align-content: stretch;
+        gap: .85rem;
+        padding-top: max(3rem, 9vh);
+        padding-bottom: 7vh;
+      }
+      .intro h1, .outro h2 { font-size: clamp(2.6rem, min(13vw, 11vh), 5.2rem); }
+      .intro h1 span { display: inline; }
+      .intro p, .outro p { margin-top: .35rem; }
+      .action { margin-top: .75rem; }
+      .cover { width: 100%; height: 100%; min-height: 0; max-height: 47vh; }
+      .stage { --road-width: clamp(7rem, 43vw, 16rem); --road-gap: .45rem; }
+      .elephant { --animal-width: 32vw; }
+      .tiger { --animal-width: 27vw; }
+      .giraffe { --animal-width: 30vw; }
+      .panda { --animal-width: 29vw; }
+      .family { --animal-width: 29vw; }
+      .flag-bearer--bear { --flag-angle: 7deg; }
+      .flag-bearer--bear .flag-cloth { right: auto; left: .06em; transform-origin: top left; }
+      .farewell-panda { height: 34vw; }
+      .farewell-tiger { height: 30vw; right: 41%; bottom: 14%; }
+      .farewell-rabbits { bottom: 2%; left: 39%; width: 23%; }
+    }
+
+    @media (max-height: 490px) and (orientation: landscape) {
+      .cover { min-height: 0; }
+      .intro h1, .outro h2 { font-size: 16vh; }
+      .action { margin-top: .5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ride { height: 100vh; height: 100dvh; }
+      .stage { position: relative; }
+      .ride-nav { display: none; }
+    }
+  </style>
+  <noscript><style>.ride { height: 100vh; height: 100dvh; }</style></noscript>
+</head>
+<body>
+  <main>
+    <section class="opening panel" id="opening" aria-labelledby="title">
+      <header class="masthead">
+        <span>臺北・木柵</span>
+        <a href="horizontal-parallax-scrolling.html">暮色版</a>
+      </header>
+      <div class="intro">
+        <h1 id="title">羊流<span>出發！</span></h1>
+        <p>騎上薄荷綠摩托車，去和路邊的動物打招呼。</p>
+        <a class="action" href="#ride"><span aria-hidden="true">↓</span> 開始騎行</a>
+      </div>
+      <div class="cover" aria-hidden="true">
+        <i class="sun"></i>
+        <img class="cover-mountains" src="horizontal-parallax-cute-assets/mountains.webp" alt="">
+        <img class="cover-city" src="horizontal-parallax-cute-assets/taipei.webp" alt="">
+        <div class="ground"></div>
+        <img class="cover-goats" src="horizontal-parallax-cute-assets/family-goats.webp" alt="">
+        <div class="rider cover-rider">
+          <img src="horizontal-parallax-cute-assets/rider.webp" width="675" height="940" alt="">
+          <span class="neck-towel"><span class="towel-tail">洋洋得意</span></span>
+        </div>
+        <img class="cover-elephant" src="horizontal-parallax-cute-assets/elephant-clap.webp" alt="">
+        <img class="cover-panda" src="horizontal-parallax-cute-assets/panda-clap.webp" alt="">
+      </div>
+    </section>
+
+    <section class="ride" id="ride" aria-label="羊流的直向視差騎行">
+      <div class="stage">
+        <div class="scene-art" role="img" aria-label="下滑頁面時，羊流騎著薄荷綠機車在中央道路左右擺動，從視窗上緣騎到下緣。道路兩旁的動物往上掠過。寫著「洋洋得意」的橘黃毛巾隨風抖動，黑熊和老紅毛猩猩揮舞「洋年加油」直旗。">
+          <div class="roadside roadside--left"></div>
+          <div class="roadside roadside--right"></div>
+          <img class="scene-mountains" src="horizontal-parallax-cute-assets/mountains.webp" alt="">
+          <img class="scene-city" src="horizontal-parallax-cute-assets/taipei.webp" alt="">
+          <div class="road"><div class="road-texture"></div></div>
+          <div class="rider scene-rider">
+            <img src="horizontal-parallax-cute-assets/rider-front.webp" width="417" height="940" alt="">
+            <span class="neck-towel"><span class="towel-tail">洋洋得意</span></span>
+          </div>
+          <div class="animal elephant" style="--start: 135" data-side="left">
+            <img class="animal-idle" src="horizontal-parallax-cute-assets/elephant.webp" alt="">
+            <img class="animal-clap" src="horizontal-parallax-cute-assets/elephant-clap.webp" alt="">
+          </div>
+          <div class="animal tiger" style="--start: 263" data-side="right">
+            <img class="animal-idle" src="horizontal-parallax-cute-assets/tiger.webp" alt="">
+            <img class="animal-clap" src="horizontal-parallax-cute-assets/tiger-clap.webp" alt="">
+          </div>
+          <div class="animal giraffe" style="--start: 413" data-side="left">
+            <img class="animal-idle" src="horizontal-parallax-cute-assets/giraffe.webp" alt="">
+            <img class="animal-clap" src="horizontal-parallax-cute-assets/giraffe-clap.webp" alt="">
+          </div>
+          <div class="animal panda" style="--start: 569" data-side="right">
+            <img class="animal-idle" src="horizontal-parallax-cute-assets/panda.webp" alt="">
+            <img class="animal-clap" src="horizontal-parallax-cute-assets/panda-clap.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 68; --family-height: 18%; --clap-delay: -.31s; --setback: 2vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-bears.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 12; --family-height: 18%; --clap-delay: -.15s; --setback: 1vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-capybaras.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 70; --family-height: 24%; --setback: 2vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-flamingos.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 11; --family-height: 13%; --clap-delay: -.42s; --setback: 1vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-tortoises.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 195; --clap-delay: -.22s; --setback: 2vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-orangutans.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 129; --family-height: 19%; --clap-delay: -.35s" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-rabbits.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 246; --family-height: 17%; --clap-delay: -.13s; --setback: 4vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-penguins.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 194; --clap-delay: -.25s; --setback: 2vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-goats.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 289; --family-height: 17%; --clap-delay: -.4s; --setback: 1vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-capybaras.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 322; --family-height: 24%; --clap-delay: -.14s; --setback: 1vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-flamingos.webp" alt="">
+          </div>
+          <div class="animal family family--flag" style="--start: 341; --family-height: 21%" data-side="left">
+            <div class="flag-bearer flag-bearer--bear">
+              <img class="family-art" src="horizontal-parallax-cute-assets/family-bears.webp" alt="">
+              <span class="parade-flag"><span class="flag-cloth">洋年加油</span></span>
+            </div>
+          </div>
+          <div class="animal family" style="--start: 382; --family-height: 15%; --clap-delay: -.32s; --setback: 3vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-tortoises.webp" alt="">
+          </div>
+          <div class="animal family family--flag" style="--start: 463; --clap-delay: -.11s" data-side="right">
+            <div class="flag-bearer flag-bearer--orangutan">
+              <img class="family-art" src="horizontal-parallax-cute-assets/family-orangutans.webp" alt="">
+              <span class="parade-flag"><span class="flag-cloth">洋年加油</span></span>
+            </div>
+          </div>
+          <div class="animal family" style="--start: 525; --family-height: 20%; --clap-delay: -.47s; --setback: 3vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-penguins.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 510; --clap-delay: -.37s; --setback: 2vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-goats.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 564; --family-height: 22%; --clap-delay: -.19s; --setback: 1vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-rabbits.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 620; --clap-delay: -.43s; --setback: 1vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-orangutans.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 620; --family-height: 24%; --setback: 3vw" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-flamingos.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 672; --family-height: 17%; --clap-delay: -.22s; --setback: 2vw" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-capybaras.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 677; --family-height: 17%; --clap-delay: -.11s" data-side="left">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-penguins.webp" alt="">
+          </div>
+          <div class="animal family" style="--start: 703; --family-height: 18%; --clap-delay: -.28s" data-side="right">
+            <img class="family-art" src="horizontal-parallax-cute-assets/family-goats.webp" alt="">
+          </div>
+        </div>
+        <header class="ride-header">
+          <span>羊流出發！</span>
+          <a href="#closing">跳到結尾 ↓</a>
+        </header>
+        <nav class="ride-nav" aria-label="騎行進度" hidden>
+          <div>
+            <progress class="route-progress" max="100" value="0" aria-label="騎行進度"></progress>
+            <ul class="route-stops">
+              <li><button type="button" data-progress="0" aria-current="step">出發</button></li>
+              <li><button type="button" data-progress=".16">大象</button></li>
+              <li><button type="button" data-progress=".35">老虎</button></li>
+              <li><button type="button" data-progress=".57">長頸鹿</button></li>
+              <li><button type="button" data-progress=".8">大貓熊</button></li>
+            </ul>
+          </div>
+          <span class="ride-percent" aria-hidden="true">0%</span>
+        </nav>
+      </div>
+    </section>
+
+    <section class="closing panel" id="closing" aria-labelledby="closing-title">
+      <div class="farewell" aria-hidden="true">
+        <i class="sun"></i>
+        <img class="farewell-mountains" src="horizontal-parallax-cute-assets/mountains.webp" alt="">
+        <img class="farewell-capybaras" src="horizontal-parallax-cute-assets/family-capybaras.webp" alt="">
+        <img class="farewell-rabbits" src="horizontal-parallax-cute-assets/family-rabbits.webp" alt="">
+        <img class="farewell-tiger" src="horizontal-parallax-cute-assets/tiger-clap.webp" alt="">
+        <img class="farewell-panda" src="horizontal-parallax-cute-assets/panda-clap.webp" alt="">
+      </div>
+      <div class="outro">
+        <h2 id="closing-title">下次再見！</h2>
+        <p>羊流騎到山邊，掌聲還沒停。</p>
+        <a class="action" href="#opening"><span aria-hidden="true">↑</span> 再騎一次</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ride = document.querySelector('.ride');
+    const stage = ride.querySelector('.stage');
+    const nav = stage.querySelector('.ride-nav');
+    const progressBar = nav.querySelector('progress');
+    const percentLabel = nav.querySelector('.ride-percent');
+    const stops = [...nav.querySelectorAll('button')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const scene = stage.querySelector('.scene-art');
+    const mountains = stage.querySelector('.scene-mountains');
+    const city = stage.querySelector('.scene-city');
+    const rider = stage.querySelector('.scene-rider');
+    const roadTexture = stage.querySelector('.road-texture');
+    const animals = [...scene.querySelectorAll('.animal')].map(element => ({
+      element,
+      start: Number(element.style.getPropertyValue('--start')),
+      reach: element.classList.contains('family') ? 25 : 22,
+    }));
+    const roadLength = 630;
+
+    let frame = null;
+    let lastProgress = -1;
+    let lastStageHeight = 0;
+    let lastRiderHeight = 0;
+    let currentStop = stops[0];
+
+    function scrollDistance() {
+      return Math.max(0, ride.clientHeight - stage.clientHeight);
+    }
+
+    function render() {
+      frame = null;
+      const stageHeight = stage.clientHeight;
+      const riderHeight = rider.offsetHeight;
+      const distance = scrollDistance();
+      const scrolled = -ride.getBoundingClientRect().top;
+      const travelling = !reducedMotion.matches;
+      const progress = travelling && distance > 0 ? Math.min(1, Math.max(0, scrolled / distance)) : 0;
+      stage.classList.toggle('is-riding', travelling && scrolled >= 0 && scrolled < distance);
+      if (progress === lastProgress && stageHeight === lastStageHeight && riderHeight === lastRiderHeight) return;
+      lastProgress = progress;
+      lastStageHeight = stageHeight;
+      lastRiderHeight = riderHeight;
+
+      const swing = progress * Math.PI;
+      const steering = progress > 0 && progress < 1;
+      const riderX = steering ? 19 * Math.sin(8 * swing) + 5 * Math.sin(18 * swing) : 0;
+      const angle = steering ? 5.5 * Math.sin(8 * swing + .5) * Math.sin(swing) : 0;
+      const riderPosition = travelling ? progress : .5;
+      const riderY = 100 * riderPosition;
+      const riderCenter = stageHeight > 0
+        ? ((stageHeight - riderHeight) * riderPosition + riderHeight / 2) / stageHeight * 100
+        : 50;
+      const foregroundY = -roadLength * progress;
+
+      for (const animal of animals) {
+        const separation = Math.abs(animal.start + foregroundY - riderCenter);
+        animal.element.classList.toggle('is-cheering', travelling && separation < animal.reach);
+      }
+
+      scene.style.setProperty('--crowd-y', `calc(${foregroundY} * var(--viewport-unit))`);
+      scene.style.setProperty('--verge-y', `calc(${foregroundY % 24} * var(--viewport-unit))`);
+      mountains.style.transform = `translate3d(0, calc(${-19 * progress} * var(--viewport-unit)), 0)`;
+      city.style.transform = `translate3d(0, calc(${-34 * progress} * var(--viewport-unit)), 0)`;
+      // The length term tracks stage height; the percentage tracks the sprite's own height.
+      rider.style.transform = `translate3d(calc(-50% + ${riderX}%), calc(${riderY} * var(--viewport-unit) - ${riderY}%), 0) rotate(${angle}deg)`;
+      roadTexture.style.transform = `translate3d(0, calc(${foregroundY % 14} * var(--viewport-unit)), 0)`;
+
+      const percent = Math.round(progress * 100);
+      if (percent !== progressBar.value) {
+        progressBar.value = percent;
+        percentLabel.textContent = `${percent}%`;
+      }
+      const activeStop = stops.findLast(stop => Number(stop.dataset.progress) <= progress + .0001);
+      if (activeStop !== currentStop) {
+        currentStop.removeAttribute('aria-current');
+        activeStop.setAttribute('aria-current', 'step');
+        currentStop = activeStop;
+      }
+    }
+
+    function scheduleRender() {
+      if (frame === null) frame = requestAnimationFrame(render);
+    }
+
+    for (const stop of stops) {
+      stop.addEventListener('click', () => {
+        const start = window.scrollY + ride.getBoundingClientRect().top;
+        window.scrollTo(0, start + scrollDistance() * Number(stop.dataset.progress));
+      });
+    }
+
+    function updateMotionPreference() {
+      nav.hidden = reducedMotion.matches;
+      lastProgress = -1;
+      scheduleRender();
+    }
+
+    window.addEventListener('scroll', scheduleRender, { passive: true });
+    window.addEventListener('resize', scheduleRender);
+    window.addEventListener('pageshow', scheduleRender);
+    const sizeObserver = new ResizeObserver(scheduleRender);
+    sizeObserver.observe(stage);
+    sizeObserver.observe(rider);
+    reducedMotion.addEventListener('change', updateMotionPreference);
+    updateMotionPreference();
+  </script>
+</body>
+</html>

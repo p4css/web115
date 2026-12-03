@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20243a">
+  <meta name="description" content="從木柵到臺北天際線，一段隨垂直捲動展開的橫向視差騎行。">
+  <title>往山的方向｜臺北黃昏騎行</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #1c2531;
+      --paper: #fff1d9;
+      --muted: #f6d6bc;
+      --accent: #ffb56e;
+      --edge: clamp(1.25rem, 5.4vw, 6rem);
+      --display-face: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
+      font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, p { margin: 0; }
+    img { display: block; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+    .panel, .stage {
+      position: relative;
+      height: 100vh;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: linear-gradient(173deg, #20243a 7%, #44364b 33%, #996577 63%, #ecaa89 82%);
+    }
+
+    .panel-art, .scene-art, .panel-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .panel-art img, .scene-art img, .moon, .road, .road-texture {
+      position: absolute;
+      max-width: none;
+    }
+
+    .panel-art .moon, .scene-art .moon {
+      top: 22%;
+      right: 17%;
+      width: clamp(3rem, 9vw, 9rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: linear-gradient(#ffedd1, #ffbf93);
+      box-shadow: 0 0 5vw #ffc49e4d;
+    }
+
+    .opening .panel-mountains {
+      bottom: 7%;
+      right: -12%;
+      width: max(130%, 128vh);
+      height: clamp(29%, 39vw, 51%);
+      opacity: .9;
+    }
+
+    .opening .panel-city {
+      bottom: 6%;
+      right: -7%;
+      width: max(87%, 64vh);
+      height: auto;
+    }
+
+    .opening .panel-rider {
+      right: 8%;
+      bottom: 4%;
+      width: min(34vw, 49vh);
+      filter: drop-shadow(-.45rem .65rem .7rem #10192175);
+    }
+
+    .panel-ground {
+      position: absolute;
+      inset: 88% 0 0;
+      background: linear-gradient(180deg, #283943, #1a232d);
+    }
+
+    .opening .panel-shade {
+      background: linear-gradient(90deg, #1b2034e8, #1b2034ac 32%, transparent 72%),
+                  linear-gradient(0deg, #19222df0, transparent 23%);
+    }
+
+    .panel-top {
+      position: absolute;
+      top: clamp(1.2rem, 5vh, 3.5rem);
+      left: var(--edge);
+      right: var(--edge);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      font-size: .82rem;
+      letter-spacing: .13em;
+    }
+
+    .panel-top a { text-underline-offset: .35em; }
+
+    .panel-copy {
+      position: absolute;
+      left: var(--edge);
+      top: 48%;
+      transform: translateY(-50%);
+    }
+
+    .panel h1, .panel h2 {
+      font-family: var(--display-face);
+      font-weight: 800;
+      font-size: clamp(3.5rem, min(9.4vw, 17vh), 10rem);
+      line-height: .98;
+      letter-spacing: -.05em;
+      text-wrap: balance;
+      text-shadow: 0 .15rem 1.3rem #20243a40;
+    }
+
+    .panel-copy p {
+      margin-top: clamp(.85rem, 3vh, 1.8rem);
+      font-size: clamp(.95rem, 1.35vw, 1.25rem);
+      line-height: 1.7;
+      color: var(--muted);
+      letter-spacing: .08em;
+    }
+
+    .panel-action {
+      position: absolute;
+      left: var(--edge);
+      bottom: clamp(1.25rem, 7vh, 4.5rem);
+      display: inline-flex;
+      align-items: center;
+      gap: .85rem;
+      min-height: 44px;
+      text-decoration: none;
+      font-size: .92rem;
+      letter-spacing: .12em;
+    }
+
+    .panel-action .arrow {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      aspect-ratio: 1;
+      border: 1px solid #fff1d975;
+      border-radius: 50%;
+      font-size: 1.1rem;
+    }
+
+    .panel-action:hover .arrow { background: var(--paper); color: var(--ink); }
+
+    /* The outer section supplies vertical scroll distance. Only its child is pinned. */
+    .ride { height: 10000vh; }
+    .stage {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(174deg, #30354f 0%, #766079 39%, #d49286 67%, #efb28f 80%);
+    }
+
+    .scene-art .moon { top: 16%; right: 16%; opacity: .82; }
+
+    .scene-mountains {
+      left: -7%;
+      bottom: 22%;
+      width: max(138%, 126vh);
+      height: clamp(31%, 33vw, 57%);
+      opacity: .88;
+    }
+
+    .scene-city {
+      left: -29%;
+      bottom: 22%;
+      width: max(121%, 82vh);
+      height: clamp(34%, 51vw, 62%);
+    }
+
+    .road {
+      inset: 73% 0 0;
+      background: linear-gradient(180deg, #24383d 0%, #31424b 9%, #2b343e 11%, #212a35 62%, #171f2a 100%);
+    }
+
+    .road-texture {
+      left: -18rem;
+      right: 0;
+      top: 83.5%;
+      height: 2px;
+      opacity: .5;
+      background: repeating-linear-gradient(90deg, #e2ae81 0 6rem, transparent 6rem 11rem);
+    }
+
+    .scene-rider {
+      left: 50%;
+      bottom: 21%;
+      width: min(33vw, 43vh);
+      transform: translateX(-50%);
+      filter: drop-shadow(-.32rem .48rem .48rem #15232d88);
+    }
+
+    .animal {
+      left: var(--start);
+      bottom: 10%;
+      height: var(--animal-height);
+      width: auto;
+      filter: drop-shadow(.35rem .55rem .5rem #151e29a9);
+    }
+
+    .elephant { --start: 9%; --animal-height: 34%; }
+    .tiger { --start: -72%; --animal-height: 24%; bottom: 13%; }
+    .giraffe { --start: -155%; --animal-height: 50%; bottom: 9%; }
+    .panda { --start: -239%; --animal-height: 24%; bottom: 10.5%; }
+
+    .stage-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, #18223469, transparent 26%, transparent 73%, #151d28ef);
+    }
+
+    .ride-header {
+      position: absolute;
+      top: clamp(1.25rem, 4vh, 2.75rem);
+      inset-inline: var(--edge);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .75rem;
+      font-size: .85rem;
+      letter-spacing: .12em;
+    }
+
+    .ride-header a { text-underline-offset: .3em; }
+
+    .ride-nav {
+      position: absolute;
+      bottom: clamp(1rem, 3vh, 2.5rem);
+      inset-inline: var(--edge);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: 1.5rem;
+    }
+
+    .ride-nav[hidden] { display: none; }
+
+    .route-progress {
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      display: block;
+      border: 0;
+      background: #fff1d96b;
+      color: var(--accent);
+    }
+
+    .route-progress::-webkit-progress-bar { background: #fff1d96b; }
+    .route-progress::-webkit-progress-value { background: var(--accent); }
+    .route-progress::-moz-progress-bar { background: var(--accent); }
+
+    .route-stops {
+      display: flex;
+      justify-content: space-between;
+      gap: .3rem;
+      margin: .15rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .route-stops button {
+      padding: 0;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--paper);
+      font: inherit;
+      font-size: .8rem;
+      letter-spacing: .08em;
+      cursor: pointer;
+    }
+
+    .route-stops button:hover, .route-stops button[aria-current] { color: var(--accent); }
+
+    .ride-percent {
+      min-width: 4ch;
+      text-align: right;
+      font: .82rem ui-monospace, monospace;
+      color: var(--accent);
+    }
+
+    .closing {
+      background: linear-gradient(180deg, #242a42 0%, #4c415b 41%, #a97683 70%, #ffc19a 100%);
+    }
+
+    .closing .panel-mountains {
+      bottom: -1%;
+      left: -8%;
+      width: max(117%, 122vh);
+      height: clamp(31%, 38vw, 56%);
+    }
+
+    .closing .panel-shade {
+      background: linear-gradient(0deg, #192330e8, transparent 48%);
+    }
+
+    .closing .panel-art .moon { top: 19%; right: 22%; }
+
+    @media (max-width: 640px) {
+      .panel-copy { top: 36%; }
+      .panel h1, .panel h2 { font-size: clamp(3.4rem, 14vw, 6rem); }
+      .opening .panel-city { right: -17%; bottom: 10%; }
+      .opening .panel-mountains { right: -38%; bottom: 10%; }
+      .opening .panel-rider { right: 8%; bottom: 15%; width: min(56vw, 38vh); }
+      .opening .panel-shade {
+        background: linear-gradient(180deg, #1b2034b3, #1b2034a6 33%, transparent 57%, #19222db3);
+      }
+      .scene-rider { width: min(55vw, 34vh); }
+      .animal {
+        height: min(var(--animal-height), var(--mobile-height));
+      }
+      .elephant { --mobile-height: 48vw; }
+      .tiger { --mobile-height: 38vw; }
+      .giraffe { --mobile-height: 77vw; }
+      .panda { --mobile-height: 35vw; }
+      .ride-nav { column-gap: .8rem; }
+    }
+
+    @media (max-height: 480px) and (orientation: landscape) {
+      .panel h1, .panel h2 { font-size: 17vh; }
+      .panel-copy { top: 50%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ride { height: 100vh; }
+      .stage { position: relative; }
+      .ride-nav { display: none; }
+    }
+  </style>
+  <noscript><style>.ride { height: 100vh; }</style></noscript>
+</head>
+<body>
+  <main>
+    <section class="opening panel" id="opening" aria-labelledby="title">
+      <div class="panel-art" aria-hidden="true">
+        <i class="moon"></i>
+        <img class="panel-mountains" src="horizontal-parallax-assets/mountains.webp" alt="">
+        <img class="panel-city" src="horizontal-parallax-assets/taipei.webp" alt="">
+        <div class="panel-ground"></div>
+        <img class="panel-rider" src="horizontal-parallax-assets/rider.webp" alt="">
+      </div>
+      <div class="panel-shade" aria-hidden="true"></div>
+      <div class="panel-top">
+        <span>臺北・黃昏騎行</span>
+        <a href="index.html">WEB115</a>
+      </div>
+      <div class="panel-copy">
+        <h1 id="title">往山的<br>方向</h1>
+        <p>從木柵出發，沿著城市邊緣騎一段路。</p>
+      </div>
+      <a class="panel-action" href="#ride">
+        <span class="arrow" aria-hidden="true">↓</span>向下捲動，開始騎行
+      </a>
+    </section>
+
+    <section class="ride" id="ride" aria-label="橫向視差騎行">
+      <div class="stage">
+        <div class="scene-art" role="img" aria-label="騎士向左穿過木柵，近處有大象、老虎、長頸鹿和大貓熊，遠處是臺北 101、樓群與山稜。">
+          <i class="moon"></i>
+          <img class="scene-mountains" src="horizontal-parallax-assets/mountains.webp" alt="">
+          <img class="scene-city" src="horizontal-parallax-assets/taipei.webp" alt="">
+          <div class="road"></div>
+          <div class="road-texture"></div>
+          <img class="scene-rider" src="horizontal-parallax-assets/rider.webp" alt="">
+          <img class="animal elephant" src="horizontal-parallax-assets/elephant.webp" alt="">
+          <img class="animal tiger" src="horizontal-parallax-assets/tiger.webp" alt="">
+          <img class="animal giraffe" src="horizontal-parallax-assets/giraffe.webp" alt="">
+          <img class="animal panda" src="horizontal-parallax-assets/panda.webp" alt="">
+        </div>
+        <div class="stage-shade" aria-hidden="true"></div>
+        <div class="ride-header">
+          <span>木柵往山邊</span>
+          <a href="#closing">跳到結尾 ↓</a>
+        </div>
+        <nav class="ride-nav" aria-label="騎行進度" hidden>
+          <div>
+            <progress class="route-progress" max="100" value="0" aria-label="騎行進度"></progress>
+            <ul class="route-stops">
+              <li><button type="button" data-progress="0" aria-current="step">出發</button></li>
+              <li><button type="button" data-progress=".25">木柵</button></li>
+              <li><button type="button" data-progress=".52">城市</button></li>
+              <li><button type="button" data-progress=".90">遠山</button></li>
+            </ul>
+          </div>
+          <span class="ride-percent" aria-hidden="true">0%</span>
+        </nav>
+      </div>
+    </section>
+
+    <section class="closing panel" id="closing" aria-labelledby="closing-title">
+      <div class="panel-art" aria-hidden="true">
+        <i class="moon"></i>
+        <img class="panel-mountains" src="horizontal-parallax-assets/mountains.webp" alt="">
+      </div>
+      <div class="panel-shade" aria-hidden="true"></div>
+      <div class="panel-copy">
+        <h2 id="closing-title">山色還在。</h2>
+        <p>樓群退遠，暮色留在山稜上。</p>
+      </div>
+      <a class="panel-action" href="#opening"><span class="arrow" aria-hidden="true">↑</span>回到起點</a>
+    </section>
+  </main>
+
+  <script>
+    const ride = document.querySelector('.ride');
+    const stage = ride.querySelector('.stage');
+    const nav = ride.querySelector('.ride-nav');
+    const progressBar = nav.querySelector('progress');
+    const percentLabel = nav.querySelector('.ride-percent');
+    const stops = [...nav.querySelectorAll('button')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const mountains = stage.querySelector('.scene-mountains');
+    const city = stage.querySelector('.scene-city');
+    const rider = stage.querySelector('.scene-rider');
+    const roadTexture = stage.querySelector('.road-texture');
+    const animals = stage.querySelectorAll('.animal');
+
+    let frame = null;
+    let lastProgress = -1;
+    let lastPercent = -1;
+    let currentStop = stops[0];
+
+    function scrollDistance() {
+      return ride.clientHeight - stage.clientHeight;
+    }
+
+    function render() {
+      frame = null;
+      const distance = scrollDistance();
+      const progress = distance > 0
+        ? Math.min(1, Math.max(0, -ride.getBoundingClientRect().top / distance))
+        : 0;
+
+      if (progress === lastProgress) return;
+      lastProgress = progress;
+
+      // Scroll from 0 to 1. The signs determine the direction of each layer.
+      mountains.style.transform = `translate3d(${-14 * progress}vw, 0, 0)`;
+      city.style.transform = `translate3d(${108 * progress}vw, 0, 0)`;
+      const riderOffset = reducedMotion.matches ? 0 : 26 - 52 * progress;
+      rider.style.transform = `translate3d(calc(-50% + ${riderOffset}vw), 0, 0)`;
+      roadTexture.style.transform = `translate3d(${(progress * 176) % 11}rem, 0, 0)`;
+      for (const animal of animals) {
+        animal.style.transform = `translate3d(${330 * progress}vw, 0, 0)`;
+      }
+
+      const percent = Math.round(progress * 100);
+      if (percent === lastPercent) return;
+      lastPercent = percent;
+      progressBar.value = percent;
+      percentLabel.textContent = `${percent}%`;
+      const activeStop = stops.findLast(stop => Number(stop.dataset.progress) <= progress + .0001);
+      if (activeStop !== currentStop) {
+        currentStop.removeAttribute('aria-current');
+        activeStop.setAttribute('aria-current', 'step');
+        currentStop = activeStop;
+      }
+    }
+
+    function scheduleRender() {
+      if (frame === null) frame = requestAnimationFrame(render);
+    }
+
+    for (const stop of stops) {
+      stop.addEventListener('click', () => {
+        const start = window.scrollY + ride.getBoundingClientRect().top;
+        window.scrollTo(0, start + scrollDistance() * Number(stop.dataset.progress));
+      });
+    }
+
+    function updateMotionPreference() {
+      nav.hidden = reducedMotion.matches;
+      lastProgress = -1;
+      scheduleRender();
+    }
+
+    window.addEventListener('scroll', scheduleRender, { passive: true });
+    window.addEventListener('resize', scheduleRender);
+    window.addEventListener('pageshow', scheduleRender);
+    reducedMotion.addEventListener('change', updateMotionPreference);
+    updateMotionPreference();
+  </script>
+</body>
+</html>

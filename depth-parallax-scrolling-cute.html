@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffe3ac">
+  <meta name="description" content="下滑跟著羊流往山裡騎，看道路兩旁的動物與樹叢一層層退到畫面兩側。">
+  <title>羊流出發！｜往山裡騎</title>
+  <style>
+    :root {
+      --ink: #39283e;
+      --paper: #fff3db;
+      --plum: #87516a;
+      --edge: clamp(1rem, 5vw, 5.5rem);
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid #853e62; outline-offset: 5px; }
+
+    .journey { height: 1400vh; }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(#edbbcf, #ffe7b1 43%, #92a874 43%, #59795d);
+    }
+
+    .landscape {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .intro {
+      position: relative;
+      z-index: 2;
+      width: max-content;
+      max-width: calc(100% - 2 * var(--edge));
+      margin-inline: var(--edge);
+      padding-top: clamp(1.4rem, 6vh, 4rem);
+      opacity: var(--intro-opacity, 1);
+      transform: translateY(var(--intro-shift, 0));
+    }
+
+    .intro.is-past { visibility: hidden; }
+
+    .hero-label {
+      font-weight: 850;
+      font-size: clamp(.8rem, 1.45vw, 1.04rem);
+      letter-spacing: .13em;
+      color: #714258;
+    }
+
+    h1, h2 {
+      font-weight: 950;
+      letter-spacing: -.075em;
+      line-height: 1.06;
+      text-wrap: balance;
+    }
+
+    h1 { margin-top: .25em; font-size: clamp(2.35rem, min(8vw, 12vh), 7rem); }
+
+    .intro p:not(.hero-label), .ending p {
+      margin-top: .7rem;
+      font-size: clamp(.92rem, 1.6vw, 1.25rem);
+      font-weight: 670;
+      line-height: 1.65;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      min-height: 44px;
+      margin-top: clamp(.7rem, 2.5vh, 1.5rem);
+      padding: .58rem 1rem;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      background: #ffdb80;
+      box-shadow: 3px 4px 0 var(--ink);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .action:hover { background: #ffd0b3; }
+
+    .rider {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      bottom: 8%;
+      width: clamp(4.15rem, min(17vw, 19vh), 11.5rem);
+      transform: translateX(-50%);
+      transform-origin: 50% 93%;
+      pointer-events: none;
+    }
+
+    .rider::before {
+      content: "";
+      position: absolute;
+      inset: auto 7% -.6% 7%;
+      height: 6%;
+      border-radius: 50%;
+      background: #5337595a;
+      filter: blur(3px);
+    }
+
+    .rider img { position: relative; width: 100%; height: auto; }
+
+    .route-progress {
+      position: absolute;
+      z-index: 2;
+      left: var(--edge);
+      bottom: clamp(.9rem, 3vh, 2.25rem);
+      display: grid;
+      grid-template-columns: minmax(3rem, 1fr) 4ch;
+      align-items: center;
+      gap: .6rem;
+      width: min(14rem, 34vw);
+      min-width: 7rem;
+      padding: .6rem .7rem;
+      border: 1px solid #4e3946;
+      border-radius: 99px;
+      background: #fff0d9f0;
+      font-variant-numeric: tabular-nums;
+      font-size: .75rem;
+      font-weight: 830;
+    }
+
+    .route-progress[hidden] { display: none; }
+    .route-progress span { text-align: right; }
+    progress { width: 100%; height: .4rem; border: 0; border-radius: .5rem; overflow: hidden; appearance: none; color: var(--plum); background: #ead5c1; }
+    progress::-webkit-progress-bar { background: #ead5c1; }
+    progress::-webkit-progress-value { background: var(--plum); }
+    progress::-moz-progress-bar { background: var(--plum); }
+
+    .ending {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      min-height: 63vh;
+      padding: 3.5rem var(--edge);
+      text-align: center;
+      background:
+        radial-gradient(#97664e22 .65px, transparent .8px) 0 0 / 9px 9px,
+        var(--paper);
+    }
+
+    .ending img { width: clamp(6rem, 15vw, 10rem); margin-bottom: .8rem; }
+    h2 { font-size: clamp(2.3rem, 7vw, 5.5rem); }
+
+    @media (max-width: 600px) {
+      .intro { padding-top: clamp(1rem, 4vh, 2.5rem); }
+      h1 { font-size: clamp(2.4rem, 11vw, 4rem); }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .intro { padding-top: .8rem; }
+      h1 { font-size: clamp(2.15rem, 8vh, 3rem); }
+      .intro p:not(.hero-label) { margin-top: .35rem; }
+      .intro .action { margin-top: .45rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .journey { height: auto; }
+      .stage { position: relative; }
+    }
+  </style>
+  <noscript><style>.journey { height: auto; } .stage { position: relative; }</style></noscript>
+</head>
+<body>
+  <main>
+    <section class="journey" id="ride" aria-labelledby="title">
+      <div class="stage">
+        <canvas class="landscape" role="img" tabindex="-1" aria-label="從羊流背後看向山路。道路在遠方收窄，兩旁的樹叢和動物沿著景深逐層向左右掠過。"></canvas>
+
+        <div class="intro">
+          <p class="hero-label">羊流出發！</p>
+          <h1 id="title">往山裡騎</h1>
+          <p>跟著羊流，沿著山路一路往前。</p>
+          <a class="action start" href="#arrival">向下捲，開始騎行 <span aria-hidden="true">↓</span></a>
+        </div>
+
+        <div class="rider" aria-hidden="true">
+          <img src="horizontal-parallax-cute-assets/rider-back.webp" alt="" width="378" height="900">
+        </div>
+
+        <div class="route-progress" hidden>
+          <progress max="100" value="0" aria-label="騎行進度"></progress>
+          <span aria-hidden="true">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ending" id="arrival" aria-labelledby="arrival-title">
+      <img src="horizontal-parallax-cute-assets/family-goats.webp" alt="" width="351" height="373">
+      <h2 id="arrival-title">山裡見！</h2>
+      <a class="action" href="#ride">再騎一次 <span aria-hidden="true">↑</span></a>
+    </section>
+  </main>
+
+  <script>
+    const journey = document.querySelector('.journey');
+    const stage = journey.querySelector('.stage');
+    const canvas = stage.querySelector('canvas');
+    const context = canvas.getContext('2d');
+    const intro = stage.querySelector('.intro');
+    const rider = stage.querySelector('.rider');
+    const progressPanel = stage.querySelector('.route-progress');
+    const progressBar = progressPanel.querySelector('progress');
+    const progressText = progressPanel.querySelector('span');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const near = 3.6;
+    const far = 84;
+    const routeLength = 89;
+    const images = {};
+    const items = [];
+    const leftAnimals = ['family-tortoises', 'elephant-clap', 'family-rabbits', 'giraffe-clap', 'family-penguins', 'family-bears'];
+    const rightAnimals = ['family-capybaras', 'family-flamingos', 'tiger-clap', 'family-orangutans', 'panda-clap', 'family-goats'];
+    const assets = ['mountains', 'taipei', ...leftAnimals, ...rightAnimals];
+    let width = 0;
+    let height = 0;
+    let horizon = 0;
+    let center = 0;
+    let roadHalfWidth = 0;
+    let spriteSize = 0;
+    let frame = null;
+
+    function clamp(value, low = 0, high = 1) {
+      return Math.min(high, Math.max(low, value));
+    }
+
+    function smooth(low, high, value) {
+      const t = clamp((value - low) / (high - low));
+      return t * t * (3 - 2 * t);
+    }
+
+    function requestFrame() {
+      if (frame === null) frame = requestAnimationFrame(render);
+    }
+
+    // Every group has a fixed position along the road. Scrolling moves the camera through it.
+    for (let i = 0; i < 22; i++) {
+      const z = 5.9 + i * 5.7;
+      items.push(
+        { z, x: -1.36 - (i % 3) * .18, asset: leftAnimals[i % leftAnimals.length], size: .94 + (i % 3) * .13 },
+        { z: z + 1.8, x: 1.43 + (i % 4) * .15, asset: rightAnimals[i % rightAnimals.length], size: 1.05 + (i % 3) * .10 },
+        { z: z + 2.5, x: (i % 2 === 0 ? 1 : -1) * (2.12 + (i % 4) * .26), tree: true, size: 1.25 + (i % 3) * .16 },
+        { z: z + 3.8, x: (i % 2 === 0 ? -1 : 1) * (1.27 + (i % 4) * .14), bush: true, size: .69 + (i % 3) * .09 }
+      );
+    }
+    items.sort((a, b) => b.z - a.z);
+
+    function measure() {
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      if (!width || !height) return;
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      context.setTransform(density, 0, 0, density, 0, 0);
+      horizon = height * .43;
+      roadHalfWidth = Math.min(width * .348, height * .8);
+      spriteSize = Math.min(width * .27, height * .32);
+      requestFrame();
+    }
+
+    // Perspective projection: as depth shrinks, roadside objects grow and fan out from the horizon.
+    function project(x, depth) {
+      const scale = near / depth;
+      return {
+        x: center + x * roadHalfWidth * scale,
+        y: horizon + (height - horizon) * scale,
+        scale,
+      };
+    }
+
+    function paintStrip(left, right, start, end, color) {
+      const a = project(left, start);
+      const b = project(right, start);
+      const c = project(right, end);
+      const d = project(left, end);
+      context.beginPath();
+      context.moveTo(a.x, a.y);
+      context.lineTo(b.x, b.y);
+      context.lineTo(c.x, c.y);
+      context.lineTo(d.x, d.y);
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    function ellipse(x, y, rx, ry, color, stroke) {
+      context.beginPath();
+      context.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      context.fillStyle = color;
+      context.fill();
+      if (stroke) {
+        context.strokeStyle = stroke;
+        context.stroke();
+      }
+    }
+
+    function paintHorizon(progress) {
+      const sky = context.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#e9b5cf');
+      sky.addColorStop(.68, '#ffd6a6');
+      sky.addColorStop(1, '#ffedbc');
+      context.fillStyle = sky;
+      context.fillRect(0, 0, width, horizon + 1);
+
+      const sunX = width * .76 - (center - width / 2) * .2;
+      const sunY = horizon * .49;
+      const sunR = Math.min(height, width) * .082;
+      const glow = context.createRadialGradient(sunX, sunY, sunR * .25, sunX, sunY, sunR * 2.05);
+      glow.addColorStop(0, '#fff4ce');
+      glow.addColorStop(.43, '#fff4cdd0');
+      glow.addColorStop(1, '#fff4cd00');
+      ellipse(sunX, sunY, sunR * 2.05, sunR * 2.05, glow);
+      ellipse(sunX, sunY, sunR, sunR, '#fff0b8');
+
+      const mountains = images.mountains;
+      if (mountains?.naturalWidth) {
+        const band = Math.max(width * 1.12, height * .94);
+        context.globalAlpha = .76;
+        context.drawImage(mountains, (width - band) / 2 + (center - width / 2) * .42, horizon - band * .165, band, band * .17);
+        context.globalAlpha = 1;
+      }
+
+      const city = images.taipei;
+      if (city?.naturalWidth) {
+        const size = Math.min(width * .47, height * .65) * (1 - .13 * progress);
+        context.globalAlpha = .74 - .4 * progress;
+        context.drawImage(city, width * .73 - size * .45, horizon - size * .4, size, size * .41);
+        context.globalAlpha = 1;
+      }
+
+      const meadow = context.createLinearGradient(0, horizon, 0, height);
+      meadow.addColorStop(0, '#c5c98d');
+      meadow.addColorStop(.52, '#91a975');
+      meadow.addColorStop(1, '#638766');
+      context.fillStyle = meadow;
+      context.fillRect(0, horizon, width, height - horizon);
+    }
+
+    function paintRoad(camera) {
+      const dirt = context.createLinearGradient(0, horizon, 0, height);
+      dirt.addColorStop(0, '#efd7aa');
+      dirt.addColorStop(.47, '#c6a78d');
+      dirt.addColorStop(1, '#9a7c80');
+
+      paintStrip(-1.12, 1.12, near, 650, '#816d5c');
+      paintStrip(-1.065, 1.065, near, 650, '#f2d7a2');
+      paintStrip(-.985, .985, near, 650, dirt);
+      paintStrip(-.925, -.909, near, 650, '#fff1bf99');
+      paintStrip(.909, .925, near, 650, '#fff1bf99');
+
+      // Road markings and meadow bands also move in world space, wrapping only beyond the near edge.
+      const spacing = 4.7;
+      const first = Math.floor((camera + near) / spacing) * spacing;
+      for (let worldZ = first + 17 * spacing; worldZ >= first; worldZ -= spacing) {
+        const depth = worldZ - camera;
+        const start = Math.max(near, depth);
+        const end = depth + 2.05;
+        if (end > start) {
+          paintStrip(-.019, .019, start, end, '#fff0c9d9');
+          paintStrip(-6, -1.13, start, end, '#e4d49229');
+          paintStrip(1.13, 6, start, end, '#e4d49229');
+        }
+      }
+    }
+
+    function paintTree(x, y, size) {
+      context.lineWidth = Math.max(.45, size * .014);
+      ellipse(x, y, size * .34, size * .062, '#40644d39');
+      context.fillStyle = '#795e59';
+      context.fillRect(x - .034 * size, y - .48 * size, .075 * size, .47 * size);
+      ellipse(x - .17 * size, y - .55 * size, .19 * size, .22 * size, '#739566', '#596a4f');
+      ellipse(x + .15 * size, y - .57 * size, .20 * size, .22 * size, '#8ea66d', '#596a4f');
+      ellipse(x - .015 * size, y - .77 * size, .21 * size, .25 * size, '#a5b678', '#596a4f');
+      ellipse(x + .04 * size, y - .81 * size, .095 * size, .11 * size, '#c3c78b86');
+    }
+
+    function paintBush(x, y, size) {
+      context.lineWidth = Math.max(.42, size * .019);
+      ellipse(x, y, size * .49, size * .08, '#405c433a');
+      ellipse(x - .22 * size, y - .14 * size, .23 * size, .16 * size, '#769569', '#567050');
+      ellipse(x + .22 * size, y - .15 * size, .21 * size, .16 * size, '#8da86c', '#567050');
+      ellipse(x, y - .23 * size, .24 * size, .21 * size, '#a9bb79', '#567050');
+      ellipse(x - .095 * size, y - .255 * size, .035 * size, .035 * size, '#ffe1a1');
+      ellipse(x + .10 * size, y - .17 * size, .045 * size, .045 * size, '#ffe5ae');
+    }
+
+    function paintScenery(camera) {
+      for (const item of items) {
+        const depth = item.z - camera;
+        if (depth < near * .81 || depth > far) continue;
+        const point = project(item.x, depth);
+        const size = spriteSize * item.size * point.scale;
+        if (point.x < -size || point.x > width + size) continue;
+
+        context.globalAlpha = smooth(near * .81, near * .97, depth) * (1 - smooth(56, far, depth));
+        if (item.tree) {
+          paintTree(point.x, point.y, size);
+        } else if (item.bush) {
+          paintBush(point.x, point.y, size);
+        } else {
+          const image = images[item.asset];
+          if (!image?.naturalWidth) continue;
+          const spriteHeight = size * image.naturalHeight / image.naturalWidth;
+          ellipse(point.x, point.y - size * .03, size * .40, size * .068, '#3f594840');
+          context.drawImage(image, point.x - size / 2, point.y - spriteHeight, size, spriteHeight);
+        }
+      }
+      context.globalAlpha = 1;
+    }
+
+    function render() {
+      frame = null;
+      if (!width || !height) return;
+      const distance = journey.offsetHeight - height;
+      const progress = !reducedMotion.matches && distance > 0
+        ? clamp(-journey.getBoundingClientRect().top / distance)
+        : 0;
+      const camera = routeLength * progress;
+      const turn = Math.sin(progress * Math.PI * 7) * Math.sin(progress * Math.PI);
+      center = width * .5 + turn * Math.min(16, width * .032);
+
+      paintHorizon(progress);
+      paintRoad(camera);
+      paintScenery(camera);
+
+      const heroFade = smooth(.006, .104, progress);
+      intro.style.setProperty('--intro-opacity', 1 - heroFade);
+      intro.style.setProperty('--intro-shift', `${-26 * heroFade}px`);
+      intro.classList.toggle('is-past', heroFade === 1);
+      const riderTilt = -turn * 3.2;
+      const riderSway = -turn * Math.min(width * .025, 27);
+      const retreat = .12 * progress + .20 * smooth(.82, 1, progress);
+      const riderRise = retreat * height * .49;
+      rider.style.transform = `translate3d(calc(-50% + ${riderSway}px), ${-riderRise}px, 0) rotate(${riderTilt}deg) scale(${1 - retreat})`;
+
+      const percent = Math.round(progress * 100);
+      if (percent !== progressBar.value) {
+        progressBar.value = percent;
+        progressText.textContent = `${percent}%`;
+      }
+    }
+
+    if (context) {
+      for (const name of assets) {
+        const image = new Image();
+        image.addEventListener('load', requestFrame);
+        image.src = `horizontal-parallax-cute-assets/${name}.webp`;
+        images[name] = image;
+      }
+
+      const resizeObserver = new ResizeObserver(measure);
+      resizeObserver.observe(stage);
+      window.addEventListener('scroll', requestFrame, { passive: true });
+      window.addEventListener('pageshow', requestFrame);
+      reducedMotion.addEventListener('change', () => {
+        progressPanel.hidden = reducedMotion.matches;
+        requestFrame();
+      });
+      progressPanel.hidden = reducedMotion.matches;
+
+      intro.querySelector('.start').addEventListener('click', event => {
+        if (reducedMotion.matches) return;
+        event.preventDefault();
+        const start = window.scrollY + journey.getBoundingClientRect().top;
+        window.scrollTo(0, start + .14 * (journey.offsetHeight - height));
+        canvas.focus({ preventScroll: true });
+      });
+
+      measure();
+    }
+  </script>
+</body>
+</html>

@@ -65,6 +65,9 @@
 .hero h1{margin-bottom:0}
 .example-group+.example-group{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
 .group-title{margin:0 0 12px;color:var(--muted);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.axis-grid h4{font-size:20px;letter-spacing:-.4px;margin:0 0 8px}
+.axis-grid .file{overflow-wrap:anywhere}
+@media(min-width:701px){.axis-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{flex:none;justify-content:flex-start;white-space:normal}}
 </style>
 </head>
@@ -146,6 +149,14 @@
 </section>
 <section id="parallax" aria-labelledby="tab-parallax">
 <div class="section-head"><h2>Parallax Scrolling</h2></div>
+<section class="example-group" aria-labelledby="parallax-axes-title">
+<h3 class="group-title" id="parallax-axes-title">羊流出發！｜X / Y / Z</h3>
+<div class="grid axis-grid">
+<a class="card" href="horizontal-parallax-scrolling-cute.html"><div class="card-body"><div class="card-top"><span class="tag">X 軸</span><span class="arrow" aria-hidden="true">↗</span></div><h4>橫向視差</h4><p>羊流向左騎行，沿途的動物和遠景以不同速度橫向移動。</p><span class="file">horizontal-parallax-scrolling-cute.html</span></div></a>
+<a class="card" href="vertical-parallax-scrolling-cute.html"><div class="card-body"><div class="card-top"><span class="tag">Y 軸</span><span class="arrow" aria-hidden="true">↗</span></div><h4>直向視差</h4><p>羊流從視窗上緣騎到下緣，道路標線和兩旁的動物向上掠過。</p><span class="file">vertical-parallax-scrolling-cute.html</span></div></a>
+<a class="card" href="depth-parallax-scrolling-cute.html"><div class="card-body"><div class="card-top"><span class="tag">Z 軸</span><span class="arrow" aria-hidden="true">↗</span></div><h4>縱深視差</h4><p>羊流朝道路消失點騎去，沿途景物逐層放大，從左右兩側退出畫面。</p><span class="file">depth-parallax-scrolling-cute.html</span></div></a>
+</div>
+</section>
 <section class="example-group" aria-labelledby="layered-parallax-title">
 <h3 class="group-title" id="layered-parallax-title">Layered Parallax</h3>
 <div class="grid">
