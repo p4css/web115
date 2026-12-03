@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131613">
+  <meta name="description" content="從愛麗絲背後走進小門、落入兔子洞，再走向清晨的蘑菇森林。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="愛麗絲夢遊仙境">
+  <meta property="og:description" content="一部捲動閱讀的 Three.js 紙片故事。">
+  <meta property="og:url" content="https://p4css.github.io/web115/alice-in-wonderland/">
+  <meta property="og:image" content="https://p4css.github.io/web115/alice-in-wonderland/assets/storyboard.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>愛麗絲夢遊仙境</title>
+  <link rel="stylesheet" href="story.css">
+  <script type="module" src="story.mjs"></script>
+  <noscript>
+    <style>
+      .story { height: auto; }
+      .stage { position: relative; }
+      .chapters, #start, #status, .progress { display: none; }
+      .fallback { display: block; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <main class="story" id="story" data-state="loading">
+    <div class="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="shade" aria-hidden="true"></div>
+      <div class="progress" aria-hidden="true"></div>
+
+      <header class="header">
+        <a class="back" href="../" aria-label="回 WEB115 教學範例庫"><span aria-hidden="true">←</span> WEB115</a>
+        <nav class="chapters" aria-label="故事章節">
+          <a href="#door" aria-current="location">小門</a>
+          <a href="#rabbit-hole">兔子洞</a>
+          <a href="#woodland">蘑菇森林</a>
+        </nav>
+      </header>
+
+      <div class="title" id="title">
+        <p class="english-title" lang="en">Alice’s Adventures<br>in Wonderland</p>
+        <h1>愛麗絲<br>夢遊仙境</h1>
+      </div>
+
+      <div class="story-text">
+        <p class="caption" id="caption" hidden></p>
+        <a class="read-control" id="start" href="#door" aria-label="捲動跟著愛麗絲">
+          <span class="read-icon" aria-hidden="true">↓</span>
+          <span>向下捲動，跟著愛麗絲</span>
+        </a>
+        <a class="read-control" id="restart" href="#beginning" hidden>
+          <span class="read-icon" aria-hidden="true">↑</span>
+          <span>從頭閱讀</span>
+        </a>
+        <p class="status" id="status" role="status">正在載入場景…</p>
+      </div>
+    </div>
+
+    <span class="position" id="beginning" style="--at: 0"></span>
+    <span class="position" id="door" style="--at: .145"></span>
+    <span class="position" id="rabbit-hole" style="--at: .51"></span>
+    <span class="position" id="woodland" style="--at: .86"></span>
+
+    <section class="fallback" aria-label="故事分鏡">
+      <noscript><p>開啟 JavaScript 即可閱讀互動故事。</p></noscript>
+      <img src="assets/storyboard.webp" alt="三格分鏡依序描繪愛麗絲走向小門、跌落兔子洞，再走入蘑菇森林。">
+    </section>
+  </main>
+</body>
+</html>
