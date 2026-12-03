@@ -9,7 +9,7 @@ export const hallFov = 56;
 const paperPlane = new THREE.PlaneGeometry();
 
 function paper(scene, map, height, x, y, z, options = {}) {
-  const { yaw = 0, roll = 0, color = 0xffffff, mirror = false } = options;
+  const { yaw = 0, roll = 0, color = 0xffffff, mirror = false, parallax = 0 } = options;
   const material = new THREE.MeshBasicMaterial({
     map, color, alphaTest: .16, alphaToCoverage: true, side: THREE.DoubleSide, fog: false,
   });
@@ -18,8 +18,26 @@ function paper(scene, map, height, x, y, z, options = {}) {
   sheet.scale.set(height * aspect * (mirror ? -1 : 1), height, 1);
   sheet.position.set(x, y, z);
   sheet.rotation.set(0, yaw, roll, 'YXZ');
+  sheet.userData.parallax = parallax;
   scene.add(sheet);
   return sheet;
+}
+
+const pointerUniforms = 'uniform vec2 pointerOffset; uniform vec2 parallaxWeight;\n';
+const shiftProjection = `
+  float depthFade = 4.0 / max(gl_Position.w, 4.0);
+  gl_Position.xy += pointerOffset * parallaxWeight * depthFade * gl_Position.w;
+`;
+
+function addPointerParallax(material, pointerOffset, strength) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.pointerOffset = pointerOffset;
+    shader.uniforms.parallaxWeight = { value: new THREE.Vector2(strength, strength) };
+    shader.vertexShader = pointerUniforms + shader.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>\n${shiftProjection}`,
+    );
+  };
 }
 
 function hallMaterial(map) {
@@ -131,11 +149,11 @@ function makeShaft(scene, textures) {
       const z = side < 0 ? leftZ : rightZ;
       const x = side * (3.0 + .45 * (index % 3)) + (side > 0 && index === 5 ? 3.4 : 0);
       const wall = paper(scene, texture, 6.3 + index % 2, x, y, z, {
-        yaw: side * (-.38 + .14 * (index % 3)), roll: side * .13 * (index % 2), color: tint,
+        yaw: side * (-.38 + .14 * (index % 3)), roll: side * .13 * (index % 2), color: tint, parallax: 1,
       });
       nearWalls.push([wall, x, side]);
       paper(scene, texture, 7.4, side * 5.5, y - 2.4, z - 4.0, {
-        yaw: side * .72, roll: side * -.13, color: 0x807684,
+        yaw: side * .72, roll: side * -.13, color: 0x807684, parallax: .36,
       });
     }
   }
@@ -146,7 +164,7 @@ function makeShaft(scene, textures) {
     [textures.scraps, .72, -1.01, -18.4, -4.4], [textures.scraps, .54, .7, -20.0, -5.0],
   ];
   const fallingProps = objects.map(([texture, h, x, y, z], index) => ({
-    mesh: paper(scene, texture, h, x, y, z, { roll: (index % 2 ? 1 : -1) * .3 }),
+    mesh: paper(scene, texture, h, x, y, z, { roll: (index % 2 ? 1 : -1) * .3, parallax: .72 }),
     x, y, index,
   }));
   return { nearWalls, fallingProps };
@@ -209,10 +227,10 @@ function makeWoodland(scene, textures) {
   // Both arch halves occupy the same opening plane, with alternating silhouettes tucked behind.
   for (const sign of [-1, 1]) {
     paper(scene, textures.cave, 6.5, 3.2, landingY + 2.05, pathZ + sign * 3.1, {
-      yaw: sideways, mirror: sign > 0, color: 0xaaa092,
+      yaw: sideways, mirror: sign > 0, color: 0xaaa092, parallax: .84,
     });
     paper(scene, textures.cave, 7.5, 1.15, landingY + 2.35, pathZ + sign * 4.32, {
-      yaw: sideways + sign * .30, mirror: sign > 0, color: 0x72675c,
+      yaw: sideways + sign * .30, mirror: sign > 0, color: 0x72675c, parallax: 1,
     });
   }
 
@@ -225,15 +243,16 @@ function makeWoodland(scene, textures) {
   for (const [index, [x, z, height]] of groves.entries()) {
     const tilt = .34 * Math.sin(index * 1.7);
     paper(scene, textures.mushrooms, height, x, landingY + height * .47 - .15, pathZ + z, {
-      yaw: sideways + tilt, roll: tilt * .17, mirror: index % 3 === 2, color: index < 5 ? 0xbab7a3 : 0xe2dcc0,
+      yaw: sideways + tilt, roll: tilt * .17, mirror: index % 3 === 2,
+      color: index < 5 ? 0xbab7a3 : 0xe2dcc0, parallax: .62,
     });
     const fernHeight = .85 + (index % 3) * .2;
     const fernZ = pathZ + Math.sign(z) * (1.63 + (index % 4) * .29);
     paper(scene, textures.fern, fernHeight, x - .85, landingY + fernHeight * .34, fernZ, {
-      yaw: sideways - tilt, mirror: z > 0, color: 0xafa985,
+      yaw: sideways - tilt, mirror: z > 0, color: 0xafa985, parallax: 1,
     });
     paper(scene, textures.ledge, .45 + index % 3 * .12, x - .2, landingY - .28, pathZ + Math.sign(z) * 1.35, {
-      yaw: sideways - Math.sign(z) * .77, mirror: z > 0, color: 0xcac4a8,
+      yaw: sideways - Math.sign(z) * .77, mirror: z > 0, color: 0xcac4a8, parallax: .74,
     });
   }
 }
@@ -321,15 +340,34 @@ export function buildWorld(scene, textures) {
     paper(character, textures.reaching, 1.54, 0, .77, 0),
     paper(character, textures.falling, 1.54, 0, .77, 0),
   ];
+  // Shift the paper layers after projection so the scroll camera and painted sets stay fixed.
+  const pointerOffset = { value: new THREE.Vector2() };
+  const characterParallax = .68;
+  for (const pose of poses) pose.userData.parallax = characterParallax;
+  dust.userData.parallax = .42;
+  scene.traverse(({ material, userData }) => {
+    if (userData.parallax) addPointerParallax(material, pointerOffset, userData.parallax);
+  });
+
   const shadowMaterial = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { strength: { value: .53 } },
-    vertexShader: `varying vec2 positionUV;
-      void main() { positionUV = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    uniforms: {
+      strength: { value: .53 },
+      pointerOffset,
+      // Keep the ground shadow at floor height as Alice shifts vertically.
+      parallaxWeight: { value: new THREE.Vector2(characterParallax, 0) },
+    },
+    vertexShader: `${pointerUniforms}
+      varying vec2 positionUV;
+      void main() {
+        positionUV = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        ${shiftProjection}
+      }`,
     fragmentShader: `varying vec2 positionUV; uniform float strength;
       void main() { vec2 d = positionUV - .50; gl_FragColor = vec4(.035, .022, .016,
         strength * exp(-23. * dot(d,d)) * (1. - smoothstep(.28, .49, length(d)))); }`,
   });
   const shadow = panel(scene, shadowMaterial, .88, .52, 0, .012, 0, -Math.PI / 2);
-  return { hinge, nearWalls, fallingProps, dust, character, poses, shadow };
+  return { hinge, nearWalls, fallingProps, dust, character, poses, shadow, pointerOffset: pointerOffset.value };
 }

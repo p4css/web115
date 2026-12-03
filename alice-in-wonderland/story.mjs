@@ -130,6 +130,8 @@ function animateStory(world, renderer, scene, camera) {
   const shaftTint = new THREE.Color(0xbfc1d4);
   const woodlandAir = new THREE.Color(0x776d50);
   const [walking, reaching, falling] = world.poses;
+  const pointer = new THREE.Vector2();
+  const pointerTarget = new THREE.Vector2();
   let current = scrollPosition();
   let target = current;
   let timeBefore = performance.now();
@@ -153,7 +155,26 @@ function animateStory(world, renderer, scene, camera) {
 
   function updateScroll() {
     target = scrollPosition();
+    requestDraw();
+  }
+
+  function requestDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function movePointer(event) {
+    if (event.pointerType !== 'mouse' || motion.matches || !width || !height) return;
+    const { left, top } = stage.getBoundingClientRect();
+    pointerTarget.set(
+      clamp((event.clientX - left) / width * 2 - 1, -1, 1),
+      clamp((event.clientY - top) / height * 2 - 1, -1, 1),
+    );
+    requestDraw();
+  }
+
+  function resetPointer() {
+    pointerTarget.set(0, 0);
+    requestDraw();
   }
 
   function draw(now) {
@@ -163,6 +184,14 @@ function animateStory(world, renderer, scene, camera) {
     const previousProgress = current;
     current = motion.matches ? target : lerp(current, target, 1 - Math.exp(-seconds * 13.8));
     if (Math.abs(current - target) < .00015) current = target;
+    if (motion.matches) pointer.copy(pointerTarget);
+    else pointer.lerp(pointerTarget, 1 - Math.exp(-Math.min(seconds, .025) * 15));
+    if (pointer.distanceToSquared(pointerTarget) < .000001) pointer.copy(pointerTarget);
+    const edge = Math.min(width, height);
+    world.pointerOffset.set(
+      -pointer.x * 2 * Math.min(24, edge * .03) / Math.max(width, 1),
+      pointer.y * 2 * Math.min(18, edge * .0225) / Math.max(height, 1),
+    );
     const p = current;
     positionAt(p, feet);
     const movement = Math.hypot(feet.x - previousFeet.x, feet.z - previousFeet.z);
@@ -241,20 +270,26 @@ function animateStory(world, renderer, scene, camera) {
     scene.background.set(0x151619).lerp(woodlandAir, exit * .75);
 
     renderer.render(scene, camera);
-    tell(p);
-    if (p !== target || strideWeight > 0 || dirty) frame = requestAnimationFrame(draw);
+    if (p !== previousProgress || dirty) tell(p);
+    if (p !== target || strideWeight > 0 || dirty || !pointer.equals(pointerTarget)) requestDraw();
     dirty = false;
   }
 
   window.addEventListener('scroll', updateScroll, { passive: true });
+  stage.addEventListener('pointermove', movePointer, { passive: true });
+  stage.addEventListener('pointerleave', resetPointer);
+  window.addEventListener('blur', resetPointer);
   const observer = new ResizeObserver(measure);
   observer.observe(stage);
-  motion.addEventListener('change', updateScroll);
+  motion.addEventListener('change', resetPointer);
   measure();
   return () => {
     if (frame) cancelAnimationFrame(frame);
     window.removeEventListener('scroll', updateScroll);
-    motion.removeEventListener('change', updateScroll);
+    stage.removeEventListener('pointermove', movePointer);
+    stage.removeEventListener('pointerleave', resetPointer);
+    window.removeEventListener('blur', resetPointer);
+    motion.removeEventListener('change', resetPointer);
     observer.disconnect();
   };
 }
