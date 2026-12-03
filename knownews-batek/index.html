@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>最後一哩路｜郭于珂的跨文化採訪</title>
+  <meta name="description" content="從提案受阻、走進巴迪族部落，到報導後的回響，重看郭于珂的三段訪談。">
+  <link rel="canonical" href="https://p4css.github.io/web115/knownews-batek/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="WEB115 Example Library">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="最後一哩路｜郭于珂的跨文化採訪">
+  <meta property="og:description" content="從提案受阻、走進巴迪族部落，到報導後的回響，重看郭于珂的三段訪談。">
+  <meta property="og:url" content="https://p4css.github.io/web115/knownews-batek/">
+  <meta property="og:image" content="https://p4css.github.io/web115/og-web115.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="WEB115 Example Library">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="最後一哩路｜郭于珂的跨文化採訪">
+  <meta name="twitter:description" content="從提案受阻、走進巴迪族部落，到報導後的回響，重看郭于珂的三段訪談。">
+  <meta name="twitter:image" content="https://p4css.github.io/web115/og-web115.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f1eee4;
+      --ink: #202a24;
+      --forest: #182b24;
+      --warm: #f2cc8d;
+      --accent: #8c432c;
+      --line: #d4ccba;
+      --gutter: clamp(20px, 4vw, 68px);
+      --serif: "Songti TC", "PingFang TC", "Noto Serif TC", serif;
+      --sans: system-ui, "PingFang TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 var(--sans); }
+    h1, h2, p { margin: 0; }
+    a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .25em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+
+    .hero, .ending { padding-inline: var(--gutter); }
+    .hero { background: var(--forest); color: var(--paper); }
+    .hero-inner, .ending-inner { max-width: 1280px; margin-inline: auto; }
+    .hero-inner { padding-block: clamp(44px, 9svh, 108px) clamp(55px, 10svh, 120px); }
+    .source-label { font-size: .84rem; letter-spacing: .09em; color: var(--warm); }
+    h1 { font: 700 clamp(4rem, 10.5vw, 10rem)/1.08 var(--serif); margin-block: .22em .18em; letter-spacing: -.06em; }
+    .deck { font: 700 clamp(1.35rem, 2.6vw, 2.45rem)/1.35 var(--serif); }
+    .intro { max-width: 38em; margin-block: 1.2em 1.55em; color: #e4e4d7; }
+    .hero nav { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: .88rem; }
+    .hero nav a { color: var(--warm); }
+
+    .scene + .scene { border-block-start: 1px solid var(--line); }
+    .stage { padding: var(--gutter); }
+    .media {
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: #101713;
+      color: var(--paper);
+      width: min(100%, 840px);
+      aspect-ratio: 16 / 9;
+    }
+    .media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .media [hidden] { display: none; }
+    .video-link { padding: .7em 1.1em; text-align: center; }
+    .narrative { max-width: 37rem; margin-top: 1.5rem; }
+    .narrative h2 { font: 700 clamp(1.8rem, 4.8vw, 4.65rem)/1.15 var(--serif); letter-spacing: -.045em; text-wrap: balance; }
+    .copy { margin-top: clamp(.7rem, 2.3svh, 1.4rem); font-size: clamp(.9rem, 1.45vw, 1.17rem); }
+    .copy p + p { margin-top: .75em; }
+    .watch { display: inline-block; margin-top: .85em; color: var(--accent); font-size: .86em; font-variant-numeric: tabular-nums; }
+
+    /* The section sets the scroll distance. One sticky stage holds one player. */
+    .is-enhanced .scene { min-height: 300svh; }
+    .is-enhanced .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding: 0;
+      isolation: isolate;
+    }
+    .is-enhanced .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: #101713;
+      opacity: var(--darkness, 1);
+    }
+    .is-enhanced .media {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--player-width, 100%);
+      height: var(--player-height, 100%);
+      aspect-ratio: auto;
+    }
+    .is-enhanced .narrative {
+      position: absolute;
+      top: var(--reading-top, 31%);
+      left: var(--reading-left, 42%);
+      right: var(--gutter);
+      margin: 0;
+    }
+    .is-enhanced h2 {
+      opacity: var(--title-opacity, 0);
+      transform: translateY(var(--title-offset, 0px));
+    }
+    .is-enhanced .copy {
+      opacity: var(--copy-opacity, 0);
+      transform: translateY(var(--copy-offset, 0px));
+    }
+
+    .ending { background: var(--forest); color: var(--paper); }
+    .ending-inner { padding-block: clamp(38px, 8svh, 90px); }
+    .ending p { margin-bottom: .65rem; }
+    .ending a { color: var(--warm); }
+
+    @media (max-width: 760px) {
+      .narrative h2 { font-size: clamp(1.8rem, 7vw, 3.3rem); }
+      .copy { line-height: 1.55; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="source-label">媒聽說 KnowNews · 台大傳播人</p>
+      <h1>最後一哩路</h1>
+      <p class="deck">郭于珂走進巴迪族部落</p>
+      <p class="intro">馬來西亞獨立記者郭于珂回顧，一起集體死亡事件如何讓她走進西馬原住民巴迪族的部落。從電視台拒絕提案，到進村後重新思考怎麼開口，三段訪談記下這趟採訪的轉折。</p>
+      <nav aria-label="訪談片段">
+        <a href="#pitch">提案被擋</a>
+        <a href="#fieldwork">進村採訪</a>
+        <a href="#response">報導回響</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="scene" id="pitch" aria-labelledby="pitch-title" data-start="567" data-end="625">
+      <div class="stage">
+        <div class="media">
+          <a class="video-link" href="https://www.youtube.com/watch?v=PZHbQBCaoRk&amp;t=567s">在 YouTube 播放 09:27–10:25</a>
+        </div>
+        <div class="narrative">
+          <h2 id="pitch-title">誰會關心原住民的新聞？</h2>
+          <div class="copy">
+            <p>郭于珂在馬來西亞華語電視台工作時，想追查吉蘭丹巴迪族的集體死亡事件。她回憶，主管認為這和華語觀眾的生活關係不大，又涉及宗教議題，最後沒有放行。</p>
+            <p>華語電視台平時把注意力放在華社。這次提案讓她看見，編輯室對觀眾興趣的判斷，也會影響觀眾有機會認識哪些人。</p>
+            <a class="watch" href="https://www.youtube.com/watch?v=PZHbQBCaoRk&amp;t=567s">原片 09:27–10:25 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="fieldwork" aria-labelledby="fieldwork-title" data-start="983" data-end="1063">
+      <div class="stage">
+        <div class="media">
+          <a class="video-link" href="https://www.youtube.com/watch?v=PZHbQBCaoRk&amp;t=983s">在 YouTube 播放 16:23–17:43</a>
+        </div>
+        <div class="narrative">
+          <h2 id="fieldwork-title">最後一哩路</h2>
+          <div class="copy">
+            <p>三人從吉隆坡出發，開了六小時的車。村長進了森林，直到第三天才聯絡上。進村之後，郭于珂發現，對部落居民而言，自己仍是個來意未明的外人。</p>
+            <p>她想知道人是怎麼過世的，卻也意識到，家屬可能覺得這樣的問法很冒犯。到了現場，她得重新想怎麼開口，以及對方有沒有理由相信她。</p>
+            <a class="watch" href="https://www.youtube.com/watch?v=PZHbQBCaoRk&amp;t=983s">原片 16:23–17:43 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="response" aria-labelledby="response-title" data-start="1573" data-end="1625">
+      <div class="stage">
+        <div class="media">
+          <a class="video-link" href="https://www.youtube.com/watch?v=PZHbQBCaoRk&amp;t=1573s">在 YouTube 播放 26:13–27:05</a>
+        </div>
+        <div class="narrative">
+          <h2 id="response-title">觀眾真的不關心嗎？</h2>
+          <div class="copy">
+            <p>一次演講結束後，有聽眾來向郭于珂道謝，說這場分享讓他們認識了同樣生活在這片土地上的一群人。</p>
+            <p>她後來也看到本地華文媒體開始報導原住民議題，還有其他電視台的記者來找她聊採訪。這些回應和當初提案時聽到的預期很不一樣。</p>
+            <a class="watch" href="https://www.youtube.com/watch?v=PZHbQBCaoRk&amp;t=1573s">原片 26:13–27:05 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ending">
+    <div class="ending-inner">
+      <p>影片與訪談出處為臺大新聞所製播的《媒聽說 KnowNews》。</p>
+      <a href="https://www.youtube.com/watch?v=PZHbQBCaoRk">觀看完整訪談（28:42）↗</a>
+    </div>
+  </footer>
+
+  <script>
+    const videoId = 'PZHbQBCaoRk';
+    const motion = matchMedia('(prefers-reduced-motion: reduce), (max-height: 540px)');
+    const scenes = [...document.querySelectorAll('.scene')].map(section => ({
+      section,
+      stage: section.querySelector('.stage'),
+      media: section.querySelector('.media'),
+      copy: section.querySelector('.copy'),
+      link: section.querySelector('.video-link'),
+      title: section.querySelector('h2').textContent,
+      frame: null,
+      player: null,
+      ready: false,
+      visible: false,
+    }));
+    let active = null;
+    let pendingFrame = null;
+    let apiRequested = false;
+
+    function connectPlayer(scene) {
+      if (!window.YT?.Player || !scene.frame || scene.player) return;
+      scene.player = new YT.Player(scene.frame, {
+        events: {
+          onReady({ target }) {
+            scene.ready = true;
+            if (scene === active && !motion.matches) {
+              target.mute();
+              target.playVideo();
+            }
+          },
+          onError() {
+            scene.ready = false;
+            scene.frame.hidden = true;
+            scene.link.hidden = false;
+          },
+        },
+      });
+    }
+
+    window.onYouTubeIframeAPIReady = () => scenes.forEach(connectPlayer);
+
+    function mountPlayer(scene) {
+      if (scene.frame) return;
+      const { start, end } = scene.section.dataset;
+      const params = new URLSearchParams({ start, end, playsinline: '1', enablejsapi: '1' });
+      if (location.protocol.startsWith('http')) params.set('origin', location.origin);
+
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${videoId}?${params}`;
+      frame.title = `${scene.title}｜郭于珂訪談片段`;
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      scene.frame = frame;
+      scene.media.append(frame);
+      scene.link.hidden = true;
+
+      if (!apiRequested && !window.YT?.Player) {
+        apiRequested = true;
+        const api = document.createElement('script');
+        api.src = 'https://www.youtube.com/iframe_api';
+        document.head.append(api);
+      }
+      connectPlayer(scene);
+    }
+
+    function activate(scene) {
+      if (scene === active) return;
+      if (active?.ready && !motion.matches) active.player.pauseVideo();
+      active = scene;
+      if (!scene) return;
+      mountPlayer(scene);
+      if (scene.ready) {
+        scene.player.mute();
+        scene.player.playVideo();
+      }
+    }
+
+    function ease(start, end, value) {
+      const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function render() {
+      pendingFrame = null;
+      if (motion.matches) return;
+      let nextActive = null;
+
+      for (const scene of scenes) {
+        const { section, stage, copy } = scene;
+        const bounds = section.getBoundingClientRect();
+        const { clientWidth: width, clientHeight: height } = stage;
+        if (!width || !height || bounds.top > height * 1.25 || bounds.bottom <= 0) continue;
+        if (bounds.top < height * .8) mountPlayer(scene);
+        if (bounds.top <= .5 && bounds.bottom > height * .5) nextActive = scene;
+
+        const position = -bounds.top / height;
+        const stacked = width <= 760;
+        const endWidth = stacked ? Math.min(width, 440) : Math.max(width / 3, 356);
+        const endHeight = Math.max(200, endWidth * 9 / 16);
+        const widthProgress = ease(.7, 1.08, position);
+        const heightProgress = ease(.72, stacked ? 1.12 : 1.45, position);
+        const titleOpacity = ease(stacked ? 1.02 : 1, 1.25, position);
+        const copyOpacity = ease(1.33, 1.8, position);
+
+        stage.style.setProperty('--player-width', `${width + (endWidth - width) * widthProgress}px`);
+        stage.style.setProperty('--player-height', `${height + (endHeight - height) * heightProgress}px`);
+        stage.style.setProperty('--reading-top', `${stacked ? Math.max(height * .32, endHeight + 20) : height * .31}px`);
+        stage.style.setProperty('--reading-left', stacked ? 'var(--gutter)' : `calc(${endWidth}px + var(--gutter))`);
+        stage.style.setProperty('--darkness', 1 - ease(.76, 1.09, position));
+        stage.style.setProperty('--title-opacity', titleOpacity);
+        stage.style.setProperty('--title-offset', `${height * .08 * (1 - titleOpacity)}px`);
+        stage.style.setProperty('--copy-opacity', copyOpacity);
+        stage.style.setProperty('--copy-offset', `${height * .08 * (1 - copyOpacity)}px`);
+        copy.inert = copyOpacity === 0;
+      }
+      activate(nextActive);
+    }
+
+    function scheduleRender() {
+      if (pendingFrame === null) pendingFrame = requestAnimationFrame(render);
+    }
+
+    // Reduced motion and short viewports keep the sections in normal reading order.
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        const scene = scenes.find(item => item.section === target);
+        scene.visible = isIntersecting;
+        if (isIntersecting && motion.matches) mountPlayer(scene);
+      }
+    }, { rootMargin: '150px' });
+    scenes.forEach(scene => observer.observe(scene.section));
+
+    function updateMode() {
+      document.documentElement.classList.toggle('is-enhanced', !motion.matches);
+      if (motion.matches) {
+        if (active?.ready) active.player.pauseVideo();
+        active = null;
+        for (const scene of scenes) {
+          scene.copy.inert = false;
+          if (scene.visible) mountPlayer(scene);
+        }
+      } else {
+        scenes.forEach(scene => { scene.copy.inert = true; });
+        scheduleRender();
+      }
+    }
+
+    addEventListener('scroll', scheduleRender, { passive: true });
+    addEventListener('resize', scheduleRender);
+    addEventListener('pageshow', scheduleRender);
+    motion.addEventListener('change', updateMode);
+    updateMode();
+  </script>
+</body>
+</html>
