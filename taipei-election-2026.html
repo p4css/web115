@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>從全國到臺北，讀懂 2026 選票｜WEB115</title>
+  <meta name="description" content="從全國有效票、政黨得票率到臺北市 12 區，比較 2022、2024 與 2026 三場選舉的得票變化。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="從全國到臺北，讀懂 2026 選票">
+  <meta property="og:description" content="六節資料敘事，從全國有效票走到臺北市 12 區的得票版圖。">
+  <meta property="og:url" content="https://p4css.github.io/web115/taipei-election-2026.html">
+  <meta property="og:image" content="https://p4css.github.io/web115/og-web115.png">
+  <link rel="stylesheet" href="taipei-election-2026-assets/story.css">
+  <script src="taipei-election-2026-assets/data.js" defer></script>
+  <script src="taipei-election-2026-assets/story.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#story">跳到正文</a>
+  <header class="cover" id="top">
+    <div class="mast frame">
+      <a href="index.html#data-stories" aria-label="WEB115 資料敘事範例庫">← WEB115</a>
+      <span>資料敘事</span>
+    </div>
+    <div class="hero frame">
+      <div class="hero-copy">
+        <p class="eyebrow">2024 總統選舉 × 2026 地方選舉</p>
+        <h1>全國有效票少了<br>民進黨多了<span>44.6 萬票</span></h1>
+        <p class="hero-deck">從全國票數、南部兩都到臺北市 12 區，看看同一場選舉，換個地區或分母會讀出什麼。</p>
+        <a class="start" href="#total">往下讀 <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="cover-map">
+        <svg id="cover-map" viewBox="0 0 380 420" aria-hidden="true"></svg>
+        <figcaption><span class="map-dot"></span> 臺北市行政區界</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <nav class="chapter-nav" aria-label="章節">
+    <div class="frame">
+      <a href="#total">全國票數</a>
+      <a href="#shares">政黨得票率</a>
+      <a href="#counties">縣市差異</a>
+      <a href="#coalition">藍白共推</a>
+      <a href="#south">南部兩都</a>
+      <a href="#taipei">臺北 12 區</a>
+    </div>
+    <div class="reading-progress" aria-hidden="true"></div>
+  </nav>
+
+  <main id="story">
+    <noscript><p class="frame no-script">開啟 JavaScript 即可查看互動圖表。各節重點及資料來源列於下方。</p></noscript>
+    <section class="chapter frame" id="total" aria-labelledby="total-title">
+      <header class="chapter-head">
+        <p class="eyebrow">01 ／ 全國票數</p>
+        <h2 id="total-title">有效票少了 139 萬，<br>民進黨票數卻比 2024 年多</h2>
+        <p>和 2024 年總統選舉相比，2026 年縣市長選舉的有效票少了約一成。民進黨縣市長候選人的得票加總，則比賴清德多 44 萬 6,133 票。</p>
+      </header>
+      <figure class="figure">
+        <figcaption class="figure-title">全國有效票與民進黨得票</figcaption>
+        <div id="national-totals" class="total-grid"></div>
+        <p class="figure-note">四根長條共用 0 至 1,400 萬票的尺度。兩次選舉的職位、候選人和投票情境各異，票數差是跨選舉的總量比較。</p>
+      </figure>
+    </section>
+
+    <section class="chapter frame" id="shares" aria-labelledby="shares-title">
+      <header class="chapter-head">
+        <p class="eyebrow">02 ／ 政黨得票率</p>
+        <h2 id="shares-title">縣市長選舉接近五五波，<br>同一天的議員票分布更分散</h2>
+        <p>2026 年縣市長選舉，民進黨得票占 48.0%，國民黨與三位藍白共推候選人合計 49.3%。到了議員選舉，無黨籍候選人分得 17.6% 的有效票。</p>
+      </header>
+      <figure class="figure">
+        <figcaption class="figure-title">三場選舉的有效票如何分布</figcaption>
+        <p class="figure-unit">各列合計 100%</p>
+        <div id="party-shares"></div>
+        <p class="figure-note">2024 年國民黨與民眾黨各自參選。2026 年縣市長的「國民黨＋共推」按參考圖口徑，計入國民黨提名者、高虹安、張啓楷與吳品叡。議員按候選人政黨加總。</p>
+      </figure>
+    </section>
+
+    <section class="chapter frame" id="counties" aria-labelledby="counties-title">
+      <header class="chapter-head">
+        <p class="eyebrow">03 ／ 縣市差異</p>
+        <h2 id="counties-title">民進黨有提名的 19 縣市裡，<br>14 個比賴清德拿到更多票</h2>
+        <p>票數增加最多的是臺中，其次是新北與新竹縣。臺北多了約 7.7 萬票，排在第四。另一端的臺南少約 4.9 萬票。</p>
+      </header>
+      <figure class="figure">
+        <figcaption class="figure-title">民進黨縣市長得票與賴清德得票之差</figcaption>
+        <p class="figure-unit">2026 縣市長票數減 2024 總統票數，單位為萬票</p>
+        <div id="county-bars"></div>
+        <p class="figure-note">花蓮縣、金門縣和連江縣在 2026 年沒有民進黨提名的縣市長候選人，因此不列入。</p>
+      </figure>
+    </section>
+
+    <section class="chapter frame" id="coalition" aria-labelledby="coalition-title">
+      <header class="chapter-head">
+        <p class="eyebrow">04 ／ 藍白共推</p>
+        <h2 id="coalition-title">和侯友宜相比，<br>藍營與共推候選人多了多少票？</h2>
+        <p>用柯文哲在 2024 年的得票當尺度，臺南的差額相當於六成，臺北約五成三。新竹縣的國民黨候選人得票則略低於侯友宜。</p>
+      </header>
+      <figure class="figure">
+        <figcaption class="figure-title">六縣市的票數差額，相當於柯文哲得票的多少</figcaption>
+        <p class="figure-unit">（2026 國民黨或共推票數 − 2024 侯友宜票數）÷ 2024 柯文哲票數</p>
+        <div id="coalition-bars"></div>
+        <p class="figure-note">縣市依參考圖選列。嘉義市採民眾黨提名的張啓楷，新竹縣採國民黨提名的徐欣瑩。這個比值衡量兩場選舉的總量差，無法辨識個別選民的投票流向。</p>
+      </figure>
+    </section>
+
+    <section class="chapter frame" id="south" aria-labelledby="south-title">
+      <header class="chapter-head">
+        <p class="eyebrow">05 ／ 南部兩都</p>
+        <h2 id="south-title">同樣由民進黨勝出，<br>臺南差距拉大，高雄差距縮小</h2>
+        <p>改用同一職位比較 2022 與 2026。臺南的藍綠差距由 5.2 擴至 7.8 個百分點，高雄則由 17.9 縮至 7.1 個百分點。</p>
+      </header>
+      <figure class="figure">
+        <figcaption class="figure-title">兩屆市長選舉的藍綠候選人得票率</figcaption>
+        <p class="figure-unit">占各市當年有效票的比例，兩圖使用相同縱軸</p>
+        <div class="chart-key"><span><i class="swatch green"></i> 民進黨</span><span><i class="swatch blue"></i> 國民黨</span></div>
+        <div id="southern-slopes" class="slope-grid"></div>
+      </figure>
+    </section>
+
+    <section class="chapter frame" id="taipei" aria-labelledby="taipei-title">
+      <header class="chapter-head">
+        <p class="eyebrow">06 ／ 臺北 12 區</p>
+        <h2 id="taipei-title">臺北的民進黨得票率增加多少？<br>答案取決於分母</h2>
+        <p>以全市有效票計算，民進黨市長候選人從 31.9% 升至 45.7%，增加 13.8 個百分點。若分母只計藍綠兩黨的得票，增幅是 2.9 個百分點。2022 年無黨籍候選人黃珊珊拿了約四分之一的有效票，兩種算法因此看見不同幅度的變化。大同區在第二種算法下微降 0.6 個百分點。</p>
+      </header>
+      <figure class="figure">
+        <figcaption class="figure-title">臺北各區民進黨市長得票率的變化</figcaption>
+        <fieldset class="method-switch">
+          <legend>得票率分母</legend>
+          <label><input type="radio" name="denominator" value="valid" checked><span>全部有效票</span></label>
+          <label><input type="radio" name="denominator" value="twoParty"><span>藍綠兩黨合計</span></label>
+        </fieldset>
+        <div class="district-layout">
+          <div class="district-map-card">
+            <svg id="district-map" viewBox="0 0 380 420" aria-hidden="true"></svg>
+            <div class="map-key" aria-hidden="true"><span>−4</span><span>0</span><span>8</span><span>16 個百分點</span></div>
+            <div class="district-readout" id="district-readout" aria-live="polite"></div>
+          </div>
+          <div id="district-bars"></div>
+        </div>
+        <p class="figure-note">選擇地圖或長條上的行政區，可查看兩個年份的得票率。兩種計算採相同尺度，兩黨得票率的分母為國民黨與民進黨兩位候選人的得票合計。</p>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="source-section">
+    <div class="frame">
+      <h2>資料與圖表來源</h2>
+      <p>選舉數字取自 Election-GIS 整理的中央選舉委員會開票資料。全國及縣市比較以縣市彙整表為準，臺北市 12 區以鄉鎮市區層級彙整表為準。百分比皆先以原始票數計算，再四捨五入。<a href="https://db.cec.gov.tw/ElecTable">中選會選舉資料庫</a> · <a href="https://vote.cec.gov.tw/2026-local/zh-TW/index.html">2026 開票資料</a></p>
+      <p>臺北市行政區界採 Election-GIS 以國土測繪中心村里界資料合併製成的圖資。<a href="https://data.gov.tw/dataset/7438">政府資料開放平臺</a> · <a href="https://p4css.github.io/dstory/gis/">Election-GIS 地圖</a> · <a href="https://p4css.github.io/dstory/elections/">資料整理流程</a></p>
+      <p>前五節選題與圖表構想參考地球觀察室。<a href="https://www.facebook.com/earthlingpeng?__tn__=-UC*F">我是地球人彭光偉</a></p>
+      <div class="footer-nav"><a href="index.html#data-stories">← 回資料敘事範例</a><a href="#top">回到頁首 ↑</a></div>
+    </div>
+  </footer>
+</body>
+</html>
