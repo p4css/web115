@@ -65,6 +65,7 @@
     .media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .media [hidden] { display: none; }
     .video-link { padding: .7em 1.1em; text-align: center; }
+    .film-title { display: none; }
     .narrative { max-width: 37rem; margin-top: 1.5rem; }
     .narrative h2 { font: 700 clamp(1.8rem, 4.8vw, 4.65rem)/1.15 var(--serif); letter-spacing: -.045em; text-wrap: balance; }
     .copy { margin-top: clamp(.7rem, 2.3svh, 1.4rem); font-size: clamp(.9rem, 1.45vw, 1.17rem); }
@@ -95,6 +96,25 @@
       width: var(--player-width, 100%);
       height: var(--player-height, 100%);
       aspect-ratio: auto;
+    }
+    .is-enhanced .film-title {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      top: 33.333%;
+      left: var(--gutter);
+      right: var(--gutter);
+      opacity: var(--film-title-opacity, 0);
+      transform: translateY(calc(-50% + var(--film-title-offset, 0px)));
+      pointer-events: none;
+      text-align: center;
+      text-wrap: balance;
+      color: #13231c;
+      font: 700 clamp(2.4rem, 6.7vw, 7rem)/1.15 var(--serif);
+      letter-spacing: -.04em;
+      -webkit-text-stroke: clamp(2px, .46vw, 6px) #fff;
+      paint-order: stroke fill;
+      text-shadow: 0 3px 12px #0009;
     }
     .is-enhanced .narrative {
       position: absolute;
@@ -214,16 +234,26 @@
     let pendingFrame = null;
     let apiRequested = false;
 
+    for (const { stage, title } of scenes) {
+      const overlay = document.createElement('p');
+      overlay.className = 'film-title';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.textContent = title;
+      stage.append(overlay);
+    }
+
+    function playWithSound(player) {
+      player.unMute();
+      player.playVideo();
+    }
+
     function connectPlayer(scene) {
       if (!window.YT?.Player || !scene.frame || scene.player) return;
       scene.player = new YT.Player(scene.frame, {
         events: {
           onReady({ target }) {
             scene.ready = true;
-            if (scene === active && !motion.matches) {
-              target.mute();
-              target.playVideo();
-            }
+            if (scene === active && !motion.matches) playWithSound(target);
           },
           onError() {
             scene.ready = false;
@@ -266,10 +296,7 @@
       active = scene;
       if (!scene) return;
       mountPlayer(scene);
-      if (scene.ready) {
-        scene.player.mute();
-        scene.player.playVideo();
-      }
+      if (scene.ready) playWithSound(scene.player);
     }
 
     function ease(start, end, value) {
@@ -288,22 +315,26 @@
         const { clientWidth: width, clientHeight: height } = stage;
         if (!width || !height || bounds.top > height * 1.25 || bounds.bottom <= 0) continue;
         if (bounds.top < height * .8) mountPlayer(scene);
-        if (bounds.top <= .5 && bounds.bottom > height * .5) nextActive = scene;
+        if (bounds.top <= .5) nextActive = scene;
 
         const position = -bounds.top / height;
         const stacked = width <= 760;
         const endWidth = stacked ? Math.min(width, 440) : Math.max(width / 3, 356);
         const endHeight = Math.max(200, endWidth * 9 / 16);
-        const widthProgress = ease(.7, 1.08, position);
-        const heightProgress = ease(.72, stacked ? 1.12 : 1.45, position);
-        const titleOpacity = ease(stacked ? 1.02 : 1, 1.25, position);
-        const copyOpacity = ease(1.33, 1.8, position);
+        const filmTitleIn = ease(.69, .98, position);
+        const filmTitleOut = ease(1.22, 1.49, position);
+        const widthProgress = ease(1.13, 1.50, position);
+        const heightProgress = ease(1.13, stacked ? 1.55 : 1.65, position);
+        const titleOpacity = ease(stacked ? 1.51 : 1.45, 1.65, position);
+        const copyOpacity = ease(1.55, 1.87, position);
 
         stage.style.setProperty('--player-width', `${width + (endWidth - width) * widthProgress}px`);
         stage.style.setProperty('--player-height', `${height + (endHeight - height) * heightProgress}px`);
         stage.style.setProperty('--reading-top', `${stacked ? Math.max(height * .32, endHeight + 20) : height * .31}px`);
         stage.style.setProperty('--reading-left', stacked ? 'var(--gutter)' : `calc(${endWidth}px + var(--gutter))`);
-        stage.style.setProperty('--darkness', 1 - ease(.76, 1.09, position));
+        stage.style.setProperty('--darkness', 1 - ease(1.16, 1.46, position));
+        stage.style.setProperty('--film-title-opacity', filmTitleIn * (1 - filmTitleOut));
+        stage.style.setProperty('--film-title-offset', `${height * .10 * (1 - filmTitleIn)}px`);
         stage.style.setProperty('--title-opacity', titleOpacity);
         stage.style.setProperty('--title-offset', `${height * .08 * (1 - titleOpacity)}px`);
         stage.style.setProperty('--copy-opacity', copyOpacity);
