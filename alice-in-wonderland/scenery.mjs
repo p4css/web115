@@ -339,6 +339,7 @@ export function buildWorld(scene, textures) {
     walkingPaper(character, textures.standing),
     paper(character, textures.reaching, 1.54, 0, .77, 0),
     paper(character, textures.falling, 1.54, 0, .77, 0),
+    paper(character, textures.lookBack, 1.58, 0, .76, 0),
   ];
   // Shift the paper layers after projection so the scroll camera and painted sets stay fixed.
   const pointerOffset = { value: new THREE.Vector2() };

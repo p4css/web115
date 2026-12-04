@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { buildWorld, hallEye, hallFov, landingY } from './scenery.mjs';
+import { buildWorld, hallEye, hallFov, landingY } from './scenery.mjs?v=woodland-finale';
 
 const story = document.getElementById('story');
 const stage = story.querySelector('.stage');
@@ -19,6 +19,7 @@ const art = {
   standing: 'alice/back-standing.png',
   reaching: 'alice/back-reaching.png',
   falling: 'alice/back-falling.png',
+  lookBack: 'alice/look-back.webp',
   doorFrame: 'props/door-frame.png',
   doorLeaf: 'props/door-leaf.png',
   key: 'props/brass-key.png',
@@ -55,8 +56,22 @@ const alicePath = new THREE.CatmullRomCurve3(
 );
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const smooth = (start, end, p) => smoothstep(p, start, end);
+const finale = {
+  brakeAt: .946,
+  stopAt: .968,
+  triggerAt: .982,
+  rearmAt: .953,
+  revealAt: .30,
+  lineAt: .47,
+  duration: .74,
+};
 
 function positionAt(progress, position) {
+  if (progress > finale.brakeAt) {
+    const brakingDistance = finale.stopAt - finale.brakeAt;
+    const t = clamp((progress - finale.brakeAt) / brakingDistance, 0, 1);
+    progress = finale.brakeAt + brakingDistance * (t - t * t / 2);
+  }
   const upper = route.findIndex(([time]) => time > progress);
   if (upper < 0) return position.copy(alicePath.points.at(-1));
   const previous = route[upper - 1][0];
@@ -75,18 +90,19 @@ const passages = [
   [.510, '她往下墜。懷錶和紙片在身邊打轉。'],
   [.735, '她終於碰到地面。右邊透進一線光。'],
   [.851, '她循著光走出去。蘑菇高得像樹。'],
+  [finale.stopAt, '她忽然停住了。'],
 ];
 let activePassage = -2;
 let activeChapter = -1;
 
-function tell(progress) {
+function tell(progress, finalLine) {
   story.style.setProperty('--progress', progress.toFixed(4));
-  const passage = passages.findLastIndex(([at]) => progress >= at);
+  const passage = finalLine ? passages.length : passages.findLastIndex(([at]) => progress >= at);
   if (passage !== activePassage) {
     title.classList.toggle('departed', passage >= 0);
     start.hidden = passage >= 0;
     caption.hidden = passage < 0;
-    caption.textContent = passages[passage]?.[1] ?? '';
+    caption.textContent = finalLine ? '「你跟了我多久？」' : passages[passage]?.[1] ?? '';
     activePassage = passage;
   }
   const chapter = progress < .445 ? 0 : progress < .821 ? 1 : 2;
@@ -97,7 +113,7 @@ function tell(progress) {
     });
     activeChapter = chapter;
   }
-  restart.hidden = progress < .985;
+  restart.hidden = progress < .985 || !finalLine;
 }
 
 function scrollDistance() {
@@ -129,11 +145,12 @@ function animateStory(world, renderer, scene, camera) {
   const aim = new THREE.Vector3();
   const shaftTint = new THREE.Color(0xbfc1d4);
   const woodlandAir = new THREE.Color(0x776d50);
-  const [walking, reaching, falling] = world.poses;
+  const [walking, reaching, falling, lookingBack] = world.poses;
   const pointer = new THREE.Vector2();
   const pointerTarget = new THREE.Vector2();
   let current = scrollPosition();
   let target = current;
+  let finaleElapsed = current >= finale.triggerAt ? finale.duration : null;
   let timeBefore = performance.now();
   let gaitPhase = 0;
   let strideWeight = 0;
@@ -193,6 +210,19 @@ function animateStory(world, renderer, scene, camera) {
       pointer.y * 2 * Math.min(18, edge * .0225) / Math.max(height, 1),
     );
     const p = current;
+    const previousFinaleElapsed = finaleElapsed;
+    // Once the reader reaches the ending, play the turn at a fixed pace even if scrolling stops.
+    if (p < finale.rearmAt) finaleElapsed = null;
+    else if (finaleElapsed !== null || p >= finale.triggerAt) {
+      finaleElapsed = motion.matches ? finale.duration : Math.min(finale.duration, (finaleElapsed ?? 0) + seconds);
+    }
+    const elapsed = finaleElapsed ?? 0;
+    const showTurn = p >= finale.stopAt && elapsed >= finale.revealAt;
+    const finalLine = showTurn && elapsed >= finale.lineAt;
+    const motionScale = motion.matches ? 0 : 1;
+    const jolt = showTurn * motionScale * smooth(finale.revealAt, .365, elapsed) * (1 - smooth(.425, finale.duration, elapsed));
+    const close = showTurn * motionScale * .40 * smooth(.34, .58, elapsed);
+
     positionAt(p, feet);
     const movement = Math.hypot(feet.x - previousFeet.x, feet.z - previousFeet.z);
     previousFeet.copy(feet);
@@ -206,29 +236,31 @@ function animateStory(world, renderer, scene, camera) {
     const portrait = clamp((.55 - camera.aspect) / .16, 0, 1);
     const forwardX = Math.sin(turn);
     const forwardZ = -Math.cos(turn);
-    const shoulder = exit * lerp(.58, .34, portrait);
-    const distance = lerp(lerp(lerp(4.70, 1.69, portal), 3.29, fall), 3.72, exit);
+    const shoulder = exit * lerp(.58, .34, portrait) * (1 - .85 * jolt);
+    const distance = lerp(lerp(lerp(4.70, 1.69, portal), 3.29, fall), 3.72, exit) - 1.72 * jolt - close;
     const eye = lerp(lerp(lerp(hallEye, .697, portal), 2.75, fall), 1.67, exit);
     const focus = lerp(lerp(lerp(hallEye, .695, portal), -.57, fall), 1.24, exit);
-    const lead = lerp(2.9, 4.05, exit) + fall * .86;
-    const motionScale = motion.matches ? 0 : 1;
+    const lead = lerp(lerp(2.9, 4.05, exit) + fall * .86, .27, jolt);
 
     camera.position.set(
       feet.x - forwardX * distance - forwardZ * shoulder,
       feet.y + eye,
       feet.z - forwardZ * distance + forwardX * shoulder,
     );
-    aim.set(feet.x + forwardX * lead, feet.y + focus, feet.z + forwardZ * lead);
+    aim.set(feet.x + forwardX * lead, feet.y + lerp(focus, 1.35, jolt), feet.z + forwardZ * lead);
     camera.up.set(0, 1, 0);
     camera.lookAt(aim);
-    camera.rotateZ(motionScale * (Math.sin(p * 28) * .068 * fall + .025 * Math.sin(exit * Math.PI)));
-    camera.fov = hallFov + fall * 10 + exit * 3 + portrait * (2.1 + fall * 6.2);
+    camera.rotateZ(motionScale * (Math.sin(p * 28) * .068 * fall + .025 * Math.sin(exit * Math.PI)) + .047 * jolt);
+    camera.fov = hallFov + fall * 10 + exit * 3 + portrait * (2.1 + fall * 6.2) - 6 * jolt;
     camera.updateProjectionMatrix();
 
     const normalSize = lerp(1, .42, smooth(.091, .251, p));
     const size = lerp(normalSize, 1, smooth(.431, .555, p));
     const feetOnGround = 1 - smooth(.438, .480, p) * (1 - smooth(.75, .78, p));
-    const pose = p > .446 && p < .767 ? falling : p >= .27 && p < .348 ? reaching : walking;
+    let pose = walking;
+    if (showTurn) pose = lookingBack;
+    else if (p > .446 && p < .767) pose = falling;
+    else if (p >= .27 && p < .348) pose = reaching;
     world.poses.forEach((mesh) => { mesh.visible = mesh === pose; });
 
     // Scrubbing the story can cover several strides at once. Limit the visible
@@ -236,7 +268,7 @@ function animateStory(world, renderer, scene, camera) {
     const isWalking = pose === walking && !motion.matches;
     const cycle = isWalking ? Math.min(movement / 1.28, seconds * .68) : 0;
     gaitPhase += Math.sign(p - previousProgress) * cycle * Math.PI * 2;
-    const stroll = smooth(.009, .026, p) * (1 - smooth(.976, .997, p));
+    const stroll = smooth(.009, .026, p) * (1 - smooth(finale.brakeAt, finale.stopAt, p));
     const strideTarget = isWalking ? stroll * smooth(.06, .48, movement / Math.max(seconds, .001)) : 0;
     strideWeight = isWalking ? lerp(strideWeight, strideTarget, 1 - Math.exp(-seconds * 10)) : 0;
     if (strideWeight < .001) strideWeight = 0;
@@ -270,8 +302,9 @@ function animateStory(world, renderer, scene, camera) {
     scene.background.set(0x151619).lerp(woodlandAir, exit * .75);
 
     renderer.render(scene, camera);
-    if (p !== previousProgress || dirty) tell(p);
-    if (p !== target || strideWeight > 0 || dirty || !pointer.equals(pointerTarget)) requestDraw();
+    if (p !== previousProgress || finaleElapsed !== previousFinaleElapsed || dirty) tell(p, finalLine);
+    const playingFinale = finaleElapsed !== null && finaleElapsed < finale.duration;
+    if (p !== target || strideWeight > 0 || playingFinale || dirty || !pointer.equals(pointerTarget)) requestDraw();
     dirty = false;
   }
 
