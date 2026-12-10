@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿拉丁｜大圖路徑捲動</title>
+<meta name="description" content="在木刻版畫大圖上繪製鏡頭路徑，隨垂直捲動橫移、斜飛與折返。">
+<style>
+  :root { color-scheme:dark; font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif; background:#171925; color:#f6e8d0 }
+  * { box-sizing:border-box }
+  body { margin:0 }
+  .travel { height:900vh; height:900svh }
+  .stage { position:fixed; inset:0; overflow:hidden }
+  canvas { display:block; width:100%; height:100%; background:#242034 }
+  .stage::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg,#121421a3,transparent 23%,transparent 59%,#11121fc2 100%);
+  }
+  .header,.caption,.controls { position:absolute; z-index:1; left:clamp(18px,4vw,68px); right:clamp(18px,4vw,68px) }
+  .header { top:max(24px,env(safe-area-inset-top)); display:flex; justify-content:space-between; align-items:baseline; gap:12px; pointer-events:none; text-shadow:0 2px 8px #161520 }
+  h1 { margin:0; font:650 clamp(1.5rem,3vw,2.5rem)/1.1 "Songti TC","Noto Serif TC",serif; letter-spacing:.09em }
+  .header span { font-size:.8rem; white-space:nowrap; color:#f4e5cc }
+  .caption { bottom:calc(max(24px,env(safe-area-inset-bottom)) + 62px); max-width:min(580px, calc(100% - 2 * clamp(18px,4vw,68px))); pointer-events:none; text-shadow:0 2px 9px #13141e }
+  .caption h2 { margin:0 0 .18em; font:650 clamp(1.9rem,5vw,4.2rem)/1.1 "Songti TC","Noto Serif TC",serif; letter-spacing:.045em }
+  .caption p { margin:0; font-size:clamp(.88rem,1.5vw,1.1rem); line-height:1.65; text-wrap:pretty; color:#fff3de }
+  .controls { bottom:max(20px,env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px }
+  label { font-size:.83rem; white-space:nowrap }
+  input { min-width:62px; width:min(300px,42vw); accent-color:#e9ba79 }
+  button { font:inherit; font-size:.82rem; white-space:nowrap; margin-left:auto; border:1px solid #e5c69b8a; border-radius:4px; padding:7px 11px; background:#171925b5; color:#f8e7cc }
+  :focus-visible { outline:2px solid #f7cc91; outline-offset:4px }
+  #status { position:absolute; inset:46% 28px auto; z-index:1; text-align:center; text-shadow:0 1px 7px #15151f }
+  #status[hidden] { display:none }
+  .header-tools { display:flex; gap:12px; align-items:center; pointer-events:auto }
+  #route-open { margin:0 }
+  dialog { width:min(820px,calc(100% - 24px)); padding:clamp(14px,3vw,24px); border:1px solid #987959; border-radius:8px; background:#22212d; color:#f8ecd7 }
+  dialog::backdrop { background:#11121cda }
+  .route-title { display:flex; justify-content:space-between; align-items:center; gap:12px }
+  .route-title h2 { margin:0; font-size:clamp(1.15rem,3vw,1.65rem) }
+  dialog p { font-size:.92rem; line-height:1.65 }
+  #route-map { display:block; width:100%; height:auto; border-radius:4px; background:#171925 }
+  .day-route { color:#ffda93 }
+  .night-route { color:#b9eeff }
+</style>
+</head>
+<body>
+<div class="travel" aria-hidden="true"></div>
+<main class="stage">
+  <canvas role="img" aria-label="阿拉丁的木刻版畫世界，從白天的市集到破曉的沙漠地平線"></canvas>
+  <header class="header">
+    <h1>阿拉丁</h1>
+    <div class="header-tools"><span id="chapter-position"></span><button id="route-open" type="button" aria-haspopup="dialog">查看大圖路徑</button></div>
+  </header>
+  <section class="caption" aria-labelledby="chapter">
+    <h2 id="chapter"></h2>
+    <p id="chapter-copy"></p>
+  </section>
+  <div class="controls">
+    <label for="flight">故事進度</label>
+    <input id="flight" type="range" min="0" max="1000" value="0">
+    <button id="pause" type="button" aria-pressed="false" hidden>暫停駱駝</button>
+  </div>
+  <p id="status" role="status">正在載入景片…</p>
+</main>
+<dialog id="route-dialog" aria-labelledby="route-heading">
+  <div class="route-title"><h2 id="route-heading">在大圖上繪製鏡頭路徑</h2><form method="dialog"><button>關閉</button></form></div>
+  <p>先在底圖上標出取景點，再設定每點的捲動進度與縮放。程式把這些點連起來，讓鏡頭隨上下捲動橫移、斜飛或折返。</p>
+  <svg id="route-map" viewBox="0 0 1859 846" role="img" aria-label="日間從市集到王宮，夜間折返沙丘，再經王宮飛往右上方地平線">
+    <image href="assets/night.webp" width="1859" height="846" opacity=".69"/>
+    <polyline id="day-line" fill="none" stroke="#ffda93" stroke-width="9" stroke-linejoin="round"/>
+    <polyline id="night-line" fill="none" stroke="#b9eeff" stroke-width="9" stroke-linejoin="round"/>
+    <circle id="route-position" r="16" fill="#fff5d6" stroke="#242334" stroke-width="6"/>
+  </svg>
+  <p><strong class="day-route">金線</strong> 白日路線　<strong class="night-route">藍線</strong> 夜航路線　<strong>白點</strong> 目前的路徑位置</p>
+</dialog>
+<script type="application/json" id="plates">{"night":"assets/night.webp","day":"assets/day.webp","dawn":"assets/dawn.webp","aladdin":"assets/aladdin.webp","lamp":"assets/lamp.webp","far":"assets/far.webp","middle":"assets/middle.webp","near":"assets/near.webp","camel":"assets/camel.webp","carpet":"assets/carpet.webp","ridge":[0.6312,0.6285,0.6243,0.6202,0.616,0.6119,0.6077,0.6022,0.5981,0.5925,0.587,0.5815,0.576,0.5704,0.5649,0.5594,0.5539,0.5497,0.5442,0.5401,0.5359,0.5331,0.5304,0.5276,0.5262,0.5249,0.5249,0.5249,0.5262,0.5276,0.5304,0.5331,0.5373,0.5414,0.5456,0.5511,0.5566,0.5622,0.5677,0.5746,0.5801,0.587,0.5939,0.6008,0.6077,0.6133,0.6215,0.6271,0.634,0.6409,0.6478,0.6547,0.6616,0.6671,0.674,0.6809,0.6865,0.692,0.6989,0.7058,0.7113,0.7169,0.7224,0.7279,0.732,0.7376,0.7417,0.7472,0.7514,0.7555,0.761,0.7652,0.7693,0.7735,0.7776,0.7818,0.7859,0.7901,0.7942,0.797,0.8011,0.8039,0.8066,0.8108,0.8135,0.8163,0.8191,0.8218,0.8246,0.826,0.8287,0.8315,0.8343,0.8356,0.837,0.8384,0.8398,0.8412,0.8425,0.8439,0.8453,0.8453,0.8453,0.8467,0.8467,0.8467,0.8467,0.8467,0.8467,0.8467,0.8453,0.8453,0.8453,0.8439,0.8439,0.8425,0.8412,0.8398,0.8384,0.837,0.8356,0.8343,0.8329,0.8315,0.8287,0.8273,0.826,0.8232,0.8218,0.8204,0.8177,0.8149,0.8135,0.8108,0.8094,0.8066,0.8039,0.8011,0.7983,0.7956,0.7928,0.7901,0.7873,0.7845,0.7818,0.779,0.7749,0.7721,0.7693,0.7652,0.7624,0.7583,0.7555,0.7514,0.7486,0.7445,0.7417,0.739,0.7362,0.732,0.7293,0.7265,0.7251,0.7224,0.721,0.7196,0.7196,0.7182,0.7196,0.7196,0.721,0.7224,0.7251,0.7265,0.7293,0.732,0.7348,0.739,0.7417,0.7445,0.7486]}</script>
+<script>
+  const canvas = document.querySelector('canvas');
+  const context = canvas.getContext('2d', {alpha:false});
+  const slider = document.querySelector('#flight');
+  const pause = document.querySelector('#pause');
+  const status = document.querySelector('#status');
+  const heading = document.querySelector('#chapter');
+  const copy = document.querySelector('#chapter-copy');
+  const chapterPosition = document.querySelector('#chapter-position');
+  const assets = JSON.parse(document.querySelector('#plates').textContent);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const chapters = [
+    {at:0, title:'市集', copy:'白天的市集擠滿人聲。阿拉丁聽說，沙丘另一頭的洞穴藏著一盞燈。往下捲，跟他走出城。'},
+    {at:.12, title:'奇蹟洞穴', copy:'沙道盡頭，岩壁間裂開一個洞口。阿拉丁穿過黑暗，在洞穴深處找到一盞不起眼的舊油燈。'},
+    {at:.24, title:'神燈與精靈', copy:'他擦去燈上的沙，一縷青煙盤旋升起。精靈從燈口現身，問他想去什麼地方。'},
+    {at:.36, title:'王宮入夜', copy:'阿拉丁回到城裡，遇見了公主。等王宮一扇扇亮起燈，他們乘上魔毯，從城牆上方飛出去。'},
+    {at:.49, title:'魔毯起飛', copy:'兩人越過窗燈與屋頂，調頭飛向白天經過的沙漠。'},
+    {at:.59, title:'折返沙丘', copy:'魔毯降低高度，貼著一層層沙脊掠過。下方有一隻駱駝，沿著自己的路慢慢走。'},
+    {at:.76, title:'飛過夜色王宮', copy:'魔毯再度升高。方才出發的王宮從下方掠過，河水映著最後幾盞燈。'},
+    {at:.88, title:'地平線漸亮', copy:'星星漸漸淡去。他們放慢速度，向右上方飛去，直到第一道晨光浮出地平線。'}
+  ];
+
+  // The same camera coordinates frame all lighting plates.
+  const cameraKeys = [
+    [0, .145, .375, 1.67], [.052, .158, .386, 1.61],
+    [.19, .302, .438, 1.79], [.235, .317, .456, 1.94],
+    [.325, .319, .463, 2.08], [.431, .673, .640, 1.56],
+    [.49, .673, .640, 1.56], [.553, .709, .486, 1.30],
+    [.651, .360, .574, 1.27], [.716, .315, .647, 1.30],
+    [.802, .653, .607, 1.38], [.857, .746, .474, 1.22],
+    [.93, .876, .315, 1.32], [1, .934, .313, 1.43]
+  ];
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const mix = (start, end, amount) => start + (end - start) * amount;
+  const smooth = (start, end, value) => {
+    const fraction = clamp((value - start) / (end - start), 0, 1);
+    return fraction * fraction * (3 - 2 * fraction);
+  };
+
+  let plates;
+  let width;
+  let height;
+  let progress = 0;
+  let time = 0;
+  let lastTick = 0;
+  let activeChapter = -1;
+  let motionPaused = reduced.matches;
+
+  function interpolateCamera(value) {
+    const next = cameraKeys.findIndex(key => key[0] >= value);
+    const endIndex = clamp(next < 0 ? cameraKeys.length - 1 : next, 1, cameraKeys.length - 1);
+    const start = cameraKeys[endIndex-1];
+    const end = cameraKeys[endIndex];
+    const amount = smooth(start[0], end[0], value);
+    return {
+      x:mix(start[1], end[1], amount), y:mix(start[2], end[2], amount),
+      zoom:mix(start[3], end[3], amount)
+    };
+  }
+
+  function etchedDune(image) {
+    const mask = document.createElement('canvas');
+    mask.width = image.naturalWidth;
+    mask.height = image.naturalHeight;
+    const ink = mask.getContext('2d', {willReadFrequently:true});
+    ink.drawImage(image, 0, 0);
+    const pixelData = ink.getImageData(0, 0, mask.width, mask.height);
+    const pixels = pixelData.data;
+    // Preserve the pale carved marks while opening the broad dark ink between them.
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i+3] === 0) continue;
+      const light = .2126 * pixels[i] + .7152 * pixels[i+1] + .0722 * pixels[i+2];
+      pixels[i+3] *= mix(.14, .86, smooth(57, 98, light));
+    }
+    ink.putImageData(pixelData, 0, 0);
+    return mask;
+  }
+
+  function drawDune(image, position, frame) {
+    const bandWidth = Math.max(width * position.width, height * 1.05);
+    const bandHeight = bandWidth * image.height / image.width;
+    const x = (width - bandWidth) * position.focus + width * position.drift * frame.travel;
+    const wave = Math.sin(Math.PI * frame.travel * 2.8 + position.phase) * position.wave;
+    const y = height * (position.bottom + (wave - position.lift) * frame.low) - bandHeight;
+    context.drawImage(image, x, y, bandWidth, bandHeight);
+    return {x, y, width:bandWidth, height:bandHeight};
+  }
+
+  function drawCamel(middle) {
+    const cycle = (time + 7.3) % 26 / 26;
+    const trackX = mix(-.12, 1.11, cycle) * width;
+    const sampledX = clamp((trackX - middle.x) / middle.width, 0, 1) * (assets.ridge.length - 1);
+    const leftSample = Math.floor(sampledX);
+    const rightSample = Math.min(assets.ridge.length - 1, leftSample + 1);
+    const sandY = middle.y + middle.height * mix(assets.ridge[leftSample], assets.ridge[rightSample], sampledX - leftSample);
+    const cellWidth = plates.camel.naturalWidth / 2;
+    const cellHeight = plates.camel.naturalHeight / 2;
+    const frame = Math.floor(time * 5.15) % 4;
+    const camelWidth = clamp(width * .134, 74, 192);
+    const camelHeight = camelWidth * cellHeight / cellWidth;
+    context.drawImage(
+      plates.camel, (frame % 2) * cellWidth, Math.floor(frame / 2) * cellHeight, cellWidth, cellHeight,
+      trackX - camelWidth / 2, sandY - camelHeight * .865, camelWidth, camelHeight
+    );
+  }
+
+  function drawSprite(image, x, footY, spriteHeight, opacity, tilt = 0, facing = 1) {
+    if (opacity <= .001) return;
+    const spriteWidth = spriteHeight * image.naturalWidth / image.naturalHeight;
+    context.save();
+    context.globalAlpha = opacity;
+    context.translate(x, footY);
+    context.rotate(tilt);
+    context.scale(facing, 1);
+    context.drawImage(image, -spriteWidth/2, -spriteHeight, spriteWidth, spriteHeight);
+    context.restore();
+  }
+
+  function duneStrength(value) {
+    return smooth(.535, .615, value) * (1 - smooth(.735, .805, value));
+  }
+
+  function drawStory() {
+    if (!plates) return;
+    const camera = interpolateCamera(progress);
+    const narrow = 1 - smooth(.58, .90, width/height);
+    const zoom = mix(camera.zoom, 1 + .40 * (camera.zoom - 1), narrow);
+    const scale = Math.max(width / plates.night.naturalWidth, height / plates.night.naturalHeight) * zoom;
+    const worldWidth = plates.night.naturalWidth * scale;
+    const worldHeight = plates.night.naturalHeight * scale;
+    const lampFraming = smooth(.205,.29,progress) * (1 - smooth(.33,.394,progress));
+    const cameraX = camera.x + .017 * narrow * lampFraming;
+    const x = clamp(width/2 - cameraX*worldWidth, width-worldWidth, 0);
+    const y = clamp(height/2 - camera.y*worldHeight, height-worldHeight, 0);
+    const px = value => x + value * worldWidth;
+    const py = value => y + value * worldHeight;
+
+    const night = smooth(.434, .487, progress);
+    const dawn = smooth(.892, .996, progress);
+    context.drawImage(night >= 1 ? plates.night : plates.day, x, y, worldWidth, worldHeight);
+    if (night > 0 && night < 1) {
+      context.globalAlpha = night;
+      context.drawImage(plates.night, x, y, worldWidth, worldHeight);
+      context.globalAlpha = 1;
+    }
+    if (dawn > 0) {
+      context.globalAlpha = dawn;
+      context.drawImage(plates.dawn, x, y, worldWidth, worldHeight);
+      context.globalAlpha = 1;
+    }
+
+    const walk = smooth(.023,.226,progress);
+    const departure = 1 - smooth(.311,.376,progress);
+    drawSprite(plates.aladdin, px(mix(.166,.314,walk)), py(mix(.477,.508,walk)), Math.min(worldHeight*.136,height*.255), departure);
+    const spirit = smooth(.248,.301,progress) * (1 - smooth(.335,.387,progress));
+    drawSprite(plates.lamp, px(.358), py(.514), Math.min(worldHeight * (.10 + .16 * spirit), height * mix(.48,.36,narrow)), spirit);
+
+    const duneOpacity = duneStrength(progress);
+    const travel = smooth(.542, .767, progress);
+    const low = smooth(.561, .654, progress) * (1 - smooth(.715, .803, progress));
+    if (duneOpacity > 0) {
+      const frame = {travel, low};
+      context.save();
+      context.globalAlpha = duneOpacity;
+      drawDune(plates.far, {width:1.42,focus:.39,drift:-.04,bottom:.875,lift:.02,wave:0,phase:0}, frame);
+      const middle = drawDune(plates.middle, {width:1.62,focus:.5,drift:-.13,bottom:.992,lift:.068,wave:.015,phase:.9}, frame);
+      drawCamel(middle);
+      drawDune(plates.near, {width:1.86,focus:.43,drift:-.28,bottom:1.13,lift:.094,wave:.026,phase:3.1}, frame);
+      context.restore();
+    }
+
+    const carpetOpacity = smooth(.473,.505,progress) * (1 - .77 * smooth(.955,1,progress));
+    const ascent = smooth(.485,.55,progress);
+    const lastAscent = smooth(.778,.98,progress);
+    let carpetX = mix(px(.678), width * (.69 - .29 * smooth(.544,.657,progress)), ascent);
+    carpetX = mix(carpetX, width*.76, smooth(.759,.985,progress));
+    const climbY = height * (mix(.68,.585,ascent) + .095*low - .29*lastAscent);
+    const carpetW = clamp(width*(.185 + .10*low - .095*lastAscent),75,413);
+    const carpetH = carpetW * plates.carpet.naturalHeight / plates.carpet.naturalWidth;
+    const meetHorizon = smooth(.899, 1, progress);
+    carpetX = mix(carpetX, px(.927), meetHorizon);
+    const carpetY = mix(climbY, py(.313) + carpetH * .11, meetHorizon);
+    const pitch = .14 * Math.sin(Math.PI * travel) - .17 * Math.sin(Math.PI * lastAscent) - .036;
+    const turnWest = smooth(.533, .565, progress);
+    const turnEast = smooth(.705, .741, progress);
+    drawSprite(plates.carpet, carpetX, carpetY, carpetH, carpetOpacity, pitch, 1 - 2*turnWest + 2*turnEast);
+  }
+
+  function updateChapter() {
+    const index = chapters.findLastIndex(chapter => progress >= chapter.at);
+    if (index !== activeChapter) {
+      const chapter = chapters[index];
+      heading.textContent = chapter.title;
+      copy.textContent = chapter.copy;
+      chapterPosition.textContent = (index+1) + ' / ' + chapters.length;
+      activeChapter = index;
+    }
+    pause.hidden = duneStrength(progress) < .04;
+  }
+
+  function updatePause() {
+    pause.setAttribute('aria-pressed', String(motionPaused));
+    pause.textContent = motionPaused ? '繼續走動' : '暫停駱駝';
+  }
+
+  function readScroll() {
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    progress = distance > 0 ? clamp(scrollY / distance, 0, 1) : 0;
+    slider.value = Math.round(progress * 1000);
+    slider.setAttribute('aria-valuetext', Math.round(progress * 100) + '%');
+    updateChapter();
+    drawStory();
+  }
+
+  function resize() {
+    const bounds = canvas.getBoundingClientRect();
+    width = bounds.width;
+    height = bounds.height;
+    const pixelRatio = Math.min(devicePixelRatio, 1.75);
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    readScroll();
+  }
+
+  function tick(now) {
+    if (lastTick && !motionPaused && duneStrength(progress) > .005) {
+      time += Math.min(50, now-lastTick) / 1000;
+      drawStory();
+    }
+    lastTick = now;
+    requestAnimationFrame(tick);
+  }
+
+  function load(name) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve([name, image]);
+      image.onerror = () => reject(new Error(name));
+      image.src = assets[name];
+    });
+  }
+
+  const routeDialog = document.querySelector('#route-dialog');
+  const routePoints = keys => keys.map(([,x,y]) => (x*1859) + ',' + (y*846)).join(' ');
+  document.querySelector('#day-line').setAttribute('points', routePoints(cameraKeys.slice(0,7)));
+  document.querySelector('#night-line').setAttribute('points', routePoints(cameraKeys.slice(6)));
+  document.querySelector('#route-open').addEventListener('click', () => {
+    const point = interpolateCamera(progress);
+    const marker = document.querySelector('#route-position');
+    marker.setAttribute('cx', point.x * 1859);
+    marker.setAttribute('cy', point.y * 846);
+    routeDialog.showModal();
+  });
+
+  slider.addEventListener('input', () => {
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    scrollTo(0, distance * Number(slider.value) / 1000);
+    readScroll();
+  });
+  pause.addEventListener('click', () => {
+    motionPaused = !motionPaused;
+    updatePause();
+  });
+  reduced.addEventListener('change', () => {
+    motionPaused = reduced.matches;
+    updatePause();
+  });
+  addEventListener('scroll', readScroll, {passive:true});
+  addEventListener('resize', resize);
+  updatePause();
+  updateChapter();
+
+  Promise.all(['day','night','dawn','far','middle','near','camel','carpet','aladdin','lamp'].map(load)).then(entries => {
+    plates = Object.fromEntries(entries);
+    plates.far = etchedDune(plates.far);
+    status.hidden = true;
+    resize();
+    requestAnimationFrame(tick);
+  }).catch(() => {
+    status.textContent = '有景片載入失敗，請重新開啟此檔。';
+  });
+</script>
+</body>
+</html>
