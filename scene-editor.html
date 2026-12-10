@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>捲動場景編輯器</title>
+<style>
+:root{color-scheme:dark;--bg:#161d22;--panel:#1b242a;--deep:#10171b;--line:#334049;--text:#f0eee7;--muted:#acb8bd;--gold:#f0bd73;--tint:#393126;--rail:200px;--inspect:277px;font:14px/1.45 'PingFang TC','Noto Sans TC',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{background:var(--panel);border:1px solid #45535b;border-radius:5px}button{min-height:34px;padding:5px 10px;cursor:pointer;white-space:nowrap}button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}button.primary{border-color:#bb9058;background:var(--tint);color:var(--gold);font-weight:650}button.icon{padding:3px 6px;min-height:28px;min-width:27px;background:transparent;border-color:transparent;color:var(--muted)}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:.055em}h2{font-size:23px;line-height:1.25}h3{font-size:15px;font-weight:650;letter-spacing:.04em}.logo{width:29px;height:24px;display:grid;align-content:center;color:var(--gold);position:relative}.logo i{position:absolute;inset:4px 2px;background:currentColor;clip-path:polygon(50% 3%,100% 34%,50% 66%,0 34%)}.logo i:nth-child(1){transform:translateY(10px);opacity:.63}.logo i:nth-child(2){transform:translateY(5px);opacity:.8}.header-actions{margin-inline-start:auto;display:flex;gap:7px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--inspect);min-height:calc(100vh - 60px)}.rail,.inspect{background:var(--panel);padding:17px 13px;min-width:0}.rail{border-right:1px solid var(--line)}.inspect{border-left:1px solid var(--line)}.rail h3{color:var(--muted);margin:0 0 11px 4px}.scene-list{display:grid;gap:6px}.scene-card{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:9px;padding:5px;width:100%;min-height:54px;text-align:left;white-space:normal;border-color:transparent;border-bottom-color:var(--line);background:transparent}.scene-card[aria-current=true],.layer.selected,.track.selected{border-color:#ac8151;background:var(--tint);color:var(--gold)}.thumb{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#26363b;border:1px solid #46575c;border-radius:3px}.scene-card small{display:block;color:var(--muted);font-size:11px}.scene-card strong{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+main{min-width:0;padding:15px clamp(11px,1.65vw,25px) 24px}.stage-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 13px}.stage-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.stage-actions label{display:flex;align-items:center;gap:5px;color:var(--muted)}input[type=number]{width:75px;min-width:0;padding:4px 5px;font-variant-numeric:tabular-nums}.stage-wrap{background:var(--deep);border:1px solid #4b585f;border-radius:6px;overflow:hidden;display:grid;place-items:center}.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#1c2b32;isolation:isolate}.stage-wrap .stage{touch-action:none}.plate{position:absolute;display:block;max-width:none;transform-origin:center;pointer-events:none;user-select:none}.selection{position:absolute;border:2px dashed var(--gold);pointer-events:none;z-index:100000;box-shadow:0 0 0 1px #26201888}.guide{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#111a20;color:var(--muted);padding:20px;pointer-events:none}.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:1.45em}.timeline{margin-top:14px;--track-label:110px}.scrubber,.track{display:grid;grid-template-columns:var(--track-label) minmax(0,1fr);gap:12px;align-items:center;padding:0 8px}.scrubber{margin-bottom:7px}.scrubber>output{font-size:21px;font-family:ui-monospace,monospace;color:var(--gold)}.ruler{display:flex;justify-content:space-between;font:11px/1.3 ui-monospace,monospace;color:var(--muted)}input[type=range]{margin:1px 0 0;width:100%;accent-color:var(--gold);cursor:ew-resize}.tracks{max-height:200px;overflow:auto}.track{height:33px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:3px}.track>button{min-width:0;min-height:0;padding:2px 0;text-align:left;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent}.key-track{position:relative;height:100%;margin:0 7px;display:block}.key-track::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid #59666c}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#e6b675b0;pointer-events:none}.diamond{position:absolute;top:50%;transform:translate(-50%,-50%);border:0;background:transparent;min-width:24px;min-height:24px;padding:0;z-index:1;display:grid;place-items:center}.diamond::before{content:'';width:8px;height:8px;background:var(--muted);transform:rotate(45deg)}.track.selected .diamond::before,.diamond:hover::before{background:var(--gold)}.diamond[aria-current=true]::before{outline:2px solid var(--gold);outline-offset:2px}
+.panel-section+.panel-section{border-top:1px solid var(--line);padding-top:13px;margin-top:15px}.panel-section h3{margin:0 0 9px}.layer-list{display:grid;gap:3px;max-height:34vh;overflow:auto}.layer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid transparent;border-bottom-color:var(--line);border-radius:4px;padding:1px 3px;min-width:0;cursor:grab}.layer.drop{border-color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}.layer-select{min-width:0;display:flex;gap:6px;align-items:center;border:0;background:transparent;padding:3px 4px;text-align:left}.layer-select img{width:26px;height:22px;object-fit:contain;border-radius:2px;background:#263238}.layer-select span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layer-buttons{display:flex}.layer-buttons [aria-pressed=true]{color:var(--gold)}.fields{display:grid;gap:7px}.fields label{display:grid;grid-template-columns:minmax(0,1fr) 87px 18px;align-items:center;gap:7px}.fields input{width:100%}.fields span,.key-status,.layer-note{color:var(--muted);font-size:12px}.key-actions{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}.layer-note{margin-top:8px}.key-status{margin:0 0 8px}.player{background:#10181d}.player-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:5;display:flex;max-width:calc(100% - 18px);gap:7px;align-items:center;padding:6px 8px;background:#182227ee;border:1px solid #566267;border-radius:6px}.player-bar output{color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;font-family:ui-monospace,monospace}.sticky{position:sticky;top:0;height:100dvh;display:grid;place-items:center;background:#10181d}.sticky .stage{width:min(100%,177.78dvh);border-radius:0}.player-tail{height:100dvh;display:grid;place-items:center;color:var(--muted)}
+@media (min-width:1500px){:root{--rail:215px;--inspect:292px}.stage-wrap .stage{width:min(100%,135vh)}}
+@media (max-width:1050px){:root{--rail:150px;--inspect:234px}.scene-card{grid-template-columns:43px minmax(0,1fr)}.layer-select img{display:none}.timeline{--track-label:88px}}
+@media (max-width:820px){header{align-items:flex-start;flex-wrap:wrap}.header-actions{margin-inline-start:0}.layout{grid-template-columns:minmax(0,1fr) 215px}.rail{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line);padding:9px 13px}.scene-list{display:flex;overflow-x:auto}.scene-card{width:128px;flex:none}.rail h3{margin-bottom:5px}}
+@media (max-width:580px){.layout{grid-template-columns:1fr}.inspect{border-left:0;border-top:1px solid var(--line)}.layer-list{max-height:none}.timeline{--track-label:75px}.header-actions button{font-size:12px}.stage-actions{font-size:12px}}
+.preset{margin-top:10px;display:flex;align-items:center;gap:7px;color:var(--muted)}.preset select{min-width:0;padding:4px 6px;color:var(--text);flex:1}
+.resize-handle{display:none;position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);place-items:center;cursor:nwse-resize}
+.selection[data-resizable] .resize-handle{display:grid;pointer-events:auto}
+.resize-handle::after{content:'';width:9px;height:9px;border:1px solid #262018;background:var(--gold);border-radius:2px;pointer-events:none}
+.resize-handle[data-corner=nw]{left:0;top:0}.resize-handle[data-corner=ne]{left:100%;top:0;cursor:nesw-resize}.resize-handle[data-corner=sw]{left:0;top:100%;cursor:nesw-resize}.resize-handle[data-corner=se]{left:100%;top:100%}
+</style>
+</head>
+<body>
+<div id="editor">
+  <header>
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><h1>捲動場景編輯器</h1>
+    <div class="header-actions">
+      <button id="choose-folder" class="primary">匯入素材資料夾</button>
+      <button id="choose-json">開啟 JSON</button><button id="export-json">匯出 JSON</button>
+      <input id="folder" type="file" webkitdirectory multiple hidden>
+      <input id="json" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="rail"><h3>場景</h3><nav id="scenes" class="scene-list" aria-label="場景清單"></nav></aside>
+    <main>
+      <div class="stage-head">
+        <h2 id="scene-title"></h2>
+        <div class="stage-actions">
+          <label>捲動距離 <input id="distance" type="number" min="20" max="1500" step="10" value="150"> vh</label>
+          <button id="preview" class="primary">▶ 捲動試播</button>
+        </div>
+      </div>
+      <div class="stage-wrap"><div id="stage" class="stage" aria-label="景片舞台"></div></div>
+      <section class="timeline" aria-label="捲動時間軸">
+        <div class="scrubber"><output id="percent" for="progress">0%</output><div><div class="ruler" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><input id="progress" aria-label="幕內捲動進度" type="range" min="0" max="100" step="1" value="0"></div></div>
+        <div id="tracks" class="tracks"></div>
+      </section>
+      <p id="status" class="status" role="status"></p>
+    </main>
+    <aside class="inspect">
+      <section class="panel-section"><h3>圖層</h3><div id="layers" class="layer-list"></div><p class="layer-note">由上到下為由前到後。可拖曳清單或用箭頭排序。</p></section>
+      <section class="panel-section"><h3>位置與關鍵幀</h3><p class="key-status" id="key-status"></p>
+        <div class="fields">
+          <label>位置 X <input data-field="x" type="number" min="-200" max="300" step="0.1"><span>%</span></label>
+          <label>位置 Y <input data-field="y" type="number" min="-200" max="300" step="0.1"><span>%</span></label>
+          <label>等比縮放 <input data-field="scale" type="number" step="any" aria-describedby="scale-hint"><span>%</span></label>
+          <label>旋轉 <input data-field="angle" type="number" min="-1080" max="1080" step="1"><span>°</span></label>
+          <label>不透明度 <input data-field="opacity" type="number" min="0" max="100" step="1"><span>%</span></label>
+        </div>
+        <p class="layer-note" id="scale-hint">拖曳景片角點可縮放。100% 為景片的基準大小。</p>
+        <div class="key-actions"><button class="primary" id="add-key" title="將目前的位置、縮放、旋轉和不透明度一併寫入">◇ 固定目前構圖</button><button id="inherit-key" title="將上一個關鍵幀的構圖套用到目前進度">沿用上一幀</button><button id="remove-key">刪除</button></div>
+        <label class="preset">終點視差 <select id="parallax"><option value="">選擇預設</option><option value="2">背景 · 左移 2%</option><option value="7">中景 · 左移 7%</option><option value="16">前景 · 左移 16%</option></select></label>
+      </section>
+    </aside>
+  </div>
+</div>
+<div id="player" class="player" hidden>
+  <div class="player-bar"><button id="exit-preview">← 回編輯</button><button id="preview-start">從首幕開始</button><output id="player-progress" aria-live="off"></output></div>
+  <div id="player-scenes"></div><div class="player-tail">播放完畢</div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const round = value => Math.round(value * 100) / 100;
+const limits = { x: [-200, 300], y: [-200, 300], width: [1, 400], angle: [-1080, 1080], opacity: [0, 100] };
+const defaults = { x: 50, y: 50, width: 100, angle: 0, opacity: 100 };
+const fields = Object.keys(defaults);
+const projectVersion = 2;
+const inputs = [...document.querySelectorAll('[data-field]')];
+const imageTypes = /\.(png|webp|jpe?g|avif|gif|svg|bmp)$/i;
+const folderName = /^(?:(?:[0-9]|1[0-9])(?:bis)?|final)$/i;
+const projectFilename = 'scenes.json';
+const pickerID = 'web115-scene-folder';
+const demos = makeDemoImages();
+const objectURLs = new Map();
+const hitMasks = new WeakMap();
+let sceneIndex = 0;
+let selectedID;
+let progress = 0;
+let drag;
+let draggedLayer;
+let sourceDirectory = null;
+let scrollBeforePreview = 0;
+let playerScenes = [];
+let previewFrame = 0;
+let project = demoProject();
+const db = new Promise(resolve => {
+  try {
+    const open = indexedDB.open('web115-scene-editor-v1', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('project');
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = open.onblocked = () => resolve(null);
+  } catch { resolve(null); }
+});
+
+function control(label, handler, className = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  if (className) button.className = className;
+  button.addEventListener('click', handler);
+  return button;
+}
+function icon(text, label, action) {
+  const button = control(text, action, 'icon');
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  return button;
+}
+function currentScene() { return project.scenes[sceneIndex]; }
+function selectedLayer() { return currentScene().layers.find(layer => layer.id === selectedID); }
+function tell(message) { $('status').textContent = message; }
+
+function demoProject() {
+  const makeLayer = (id, name, keys, locked = false) => ({id, name, asset: `demo:${id}`, visible: true, locked, baseWidth: keys[0].width, keys: compactLegacyKeys(keys)});
+  const makeScene = (id, name, distance, background, middle, chair, person) => ({id, name, distance, layers: [
+    makeLayer(background, '背景', [{ ...defaults, at: 0, width: 109 }, { ...defaults, at: 100, width: 112, x: 48 }], true),
+    makeLayer(middle, '中景窗框', [{ ...defaults, at: 0, width: 113 }, { ...defaults, at: 100, width: 118, x: 46 }], true),
+    makeLayer('person', '人物', [{ ...defaults, at: 0, width: 8, ...person }, { ...defaults, at: 55, width: 8.5, x: person.x + 5, y: person.y - 2 }, { ...defaults, at: 100, width: 8, ...person, x: person.x + 1 }]),
+    makeLayer('chair', '前景椅子', [{ ...defaults, at: 0, width: 23, ...chair }, { ...defaults, at: 100, width: 27, x: chair.x - 18, y: chair.y + 3, angle: -4 }])
+  ]});
+  return {version: projectVersion, scenes: [
+    makeScene('demo-1', '浮光候車室', 150, 'room', 'windows', {x: 82, y: 76}, {x: 57, y: 66}),
+    makeScene('demo-2', '月台', 115, 'platform', 'awning', {x: 11, y: 83, width: 17}, {x: 65, y: 66}),
+    makeScene('demo-3', '尾聲', 85, 'sunset', 'awning', {x: 18, y: 86, width: 20}, {x: 77, y: 65})
+  ]};
+}
+function assetURL(asset) {
+  if (asset.startsWith('demo:')) return demos[asset.slice(5)];
+  return objectURLs.get(asset) || './' + asset.split('/').map(encodeURIComponent).join('/');
+}
+function imageElement(layer, className = '') {
+  const image = new Image();
+  image.className = className;
+  image.alt = '';
+  image.draggable = false;
+  image.src = assetURL(layer.asset);
+  return image;
+}
+function frameAt(layer, at) {
+  if (!layer.frames) return layer.asset;
+  const index = Math.min(layer.frames.length - 1, Math.floor(at / 100 * layer.frames.length));
+  return layer.frames[index];
+}
+function setObjectURL(path, file) {
+  if (objectURLs.has(path)) URL.revokeObjectURL(objectURLs.get(path));
+  objectURLs.set(path, URL.createObjectURL(file));
+}
+function transfer(mode, setup) {
+  return db.then(database => {
+    if (!database) throw new Error('瀏覽器不支援草稿儲存');
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction('project', mode);
+      const result = setup(transaction.objectStore('project'));
+      transaction.oncomplete = () => resolve(result?.result);
+      transaction.onabort = transaction.onerror = () => reject(transaction.error);
+    });
+  });
+}
+function save(message, files = new Map()) {
+  const snapshot = structuredClone(project);
+  const directory = sourceDirectory;
+  tell(message);
+  transfer('readwrite', store => {
+    for (const [path, file] of files) store.put(file, 'asset:' + path);
+    store.put(snapshot, 'state');
+    store.put(directory, 'sourceDirectory');
+  }).catch(() => tell(`${message} 草稿未能自動儲存，請匯出 JSON。`));
+}
+function assetPaths(scenes) {
+  return new Set(scenes.flatMap(scene => scene.layers.flatMap(layer => layer.frames ?? [layer.asset])));
+}
+async function loadAssets(scenes) {
+  const paths = assetPaths(scenes);
+  await Promise.all([...paths].filter(path => !path.startsWith('demo:') && !objectURLs.has(path)).map(async path => {
+    const file = await transfer('readonly', store => store.get('asset:' + path)).catch(() => null);
+    if (file && !objectURLs.has(path)) setObjectURL(path, file);
+  }));
+}
+
+function compactLegacyKeys(keys) {
+  const first = keys[0];
+  // Keep repeated values on animated properties because they can define a pause.
+  const animated = fields.filter(field => keys.some(key => key[field] !== first[field]));
+  if (!animated.length) return [first];
+  return [first, ...keys.slice(1).map(key => ({at: key.at, ...Object.fromEntries(animated.map(field => [field, key[field]]))}))];
+}
+function valueAt(keys, field, at) {
+  let earlier;
+  for (const key of keys) {
+    if (!Object.hasOwn(key, field)) continue;
+    if (key.at === at || (key.at > at && !earlier)) return key[field];
+    if (key.at > at) {
+      const t = (at - earlier.at) / (key.at - earlier.at);
+      const eased = t * t * (3 - 2 * t);
+      return earlier[field] + (key[field] - earlier[field]) * eased;
+    }
+    earlier = key;
+  }
+  return earlier?.[field] ?? defaults[field];
+}
+function poseAt(layer, at) {
+  return Object.fromEntries(fields.map(field => [field, valueAt(layer.keys, field, at)]));
+}
+function writeKey(layer, at, changes) {
+  const patch = Object.fromEntries(fields.filter(field => Object.hasOwn(changes, field)).map(field => [field, round(clamp(changes[field], ...limits[field]))]));
+  const index = layer.keys.findIndex(frame => frame.at === at);
+  if (index === -1) {
+    layer.keys.push({at, ...patch});
+    layer.keys.sort((a, b) => a.at - b.at);
+  } else layer.keys[index] = {...layer.keys[index], ...patch};
+}
+function position(element, pose) {
+  element.style.left = `${pose.x}%`;
+  element.style.top = `${pose.y}%`;
+  element.style.width = `${pose.width}%`;
+  element.style.transform = `translate(-50%, -50%) rotate(${pose.angle}deg)`;
+}
+function mountStage(stage, scene, editing) {
+  stage.replaceChildren();
+  const items = new Map();
+  const missing = new Set();
+  function updateMissing() {
+    if (editing && currentScene() === scene && missing.size) tell(`缺少 ${missing.size} 張素材。可重新匯入同一個資料夾以連結圖片。`);
+  }
+  for (const layer of scene.layers) {
+    const image = imageElement(layer, 'plate');
+    let currentAsset = layer.asset;
+    image.addEventListener('error', () => { missing.add(currentAsset); updateMissing(); });
+    if (layer.frames) {
+      for (const asset of layer.frames.slice(1)) imageElement({asset});
+    }
+    stage.append(image);
+    items.set(layer.id, {image, showFrame(at) {
+      const asset = frameAt(layer, at);
+      if (asset === currentAsset) return;
+      currentAsset = asset;
+      hitMasks.delete(image);
+      image.src = assetURL(asset);
+    }});
+    if (image.complete && !image.naturalWidth) missing.add(layer.asset);
+  }
+  if (editing && !scene.layers.length) {
+    const empty = document.createElement('div');
+    empty.className = 'guide';
+    empty.textContent = '匯入包含景片的資料夾以開始編輯。';
+    stage.append(empty);
+  }
+  const outline = document.createElement('div');
+  outline.className = 'selection';
+  if (editing) {
+    for (const corner of ['nw', 'ne', 'sw', 'se']) {
+      const handle = document.createElement('span');
+      handle.className = 'resize-handle';
+      handle.dataset.corner = corner;
+      handle.setAttribute('aria-hidden', 'true');
+      outline.append(handle);
+    }
+    stage.append(outline);
+  }
+  function paint(at, selection) {
+    if (editing) outline.hidden = true;
+    scene.layers.forEach((layer, i) => {
+      const item = items.get(layer.id);
+      const {image} = item;
+      const pose = poseAt(layer, at);
+      if (layer.visible) item.showFrame(at);
+      position(image, pose);
+      image.style.opacity = pose.opacity / 100;
+      image.style.zIndex = i;
+      image.hidden = !layer.visible;
+      if (editing && layer.id === selection && layer.visible) {
+        position(outline, pose);
+        const dimensionsKnown = Boolean(image.naturalWidth && image.naturalHeight);
+        if (dimensionsKnown) outline.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+        outline.hidden = !dimensionsKnown;
+        outline.toggleAttribute('data-resizable', dimensionsKnown && !layer.locked);
+      }
+    });
+  }
+  if (editing) for (const {image} of items.values()) image.onload = () => paint(progress, selectedID);
+  updateMissing();
+  return {paint, items};
+}
+let stageView;
+function renderSceneList() {
+  $('scenes').replaceChildren(...project.scenes.map((scene, index) => {
+    const button = control('', () => selectScene(index), 'scene-card');
+    button.setAttribute('aria-current', String(index === sceneIndex));
+    const thumb = scene.layers[0] ? imageElement(scene.layers[0], 'thumb') : document.createElement('span');
+    thumb.className = 'thumb';
+    if (thumb instanceof HTMLImageElement) thumb.loading = 'lazy';
+    const words = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = scene.name;
+    const details = document.createElement('small');
+    details.textContent = `${scene.layers.length} 張景片`;
+    words.append(title, details);
+    button.append(thumb, words);
+    return button;
+  }));
+}
+function renderLayers() {
+  const scene = currentScene();
+  $('layers').replaceChildren(...[...scene.layers].reverse().map((layer) => {
+    const row = document.createElement('div');
+    row.className = 'layer' + (selectedID === layer.id ? ' selected' : '');
+    row.draggable = true;
+    const select = control('', () => selectLayer(layer.id), 'layer-select');
+    select.setAttribute('aria-pressed', String(selectedID === layer.id));
+    const name = document.createElement('span');
+    name.textContent = layer.name;
+    select.append(imageElement(layer), name);
+    const buttons = document.createElement('div');
+    buttons.className = 'layer-buttons';
+    const index = scene.layers.indexOf(layer);
+    const up = icon('↑', `將${layer.name}移到前方`, () => moveLayer(layer.id, index + 1));
+    const down = icon('↓', `將${layer.name}移到後方`, () => moveLayer(layer.id, index - 1));
+    up.disabled = index === scene.layers.length - 1;
+    down.disabled = index === 0;
+    const visibility = icon(layer.visible ? '◉' : '○', `${layer.visible ? '隱藏' : '顯示'}${layer.name}`, () => {
+      layer.visible = !layer.visible;
+      renderLayers();
+      paintEditor();
+      save(layer.visible ? '已顯示圖層。' : '已隱藏圖層。');
+    });
+    const lock = icon(layer.locked ? '▣' : '□', `${layer.locked ? '解鎖' : '鎖定'}${layer.name}`, () => {
+      layer.locked = !layer.locked;
+      renderLayers();
+      paintEditor();
+      save(layer.locked ? '已鎖定圖層。' : '已解鎖圖層。');
+    });
+    lock.setAttribute('aria-pressed', String(layer.locked));
+    buttons.append(up, down, visibility, lock);
+    row.append(select, buttons);
+    row.addEventListener('dragstart', event => {
+      draggedLayer = layer.id;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', layer.id);
+    });
+    row.addEventListener('dragover', event => {
+      if (!draggedLayer || draggedLayer === layer.id) return;
+      event.preventDefault();
+      row.classList.add('drop');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('drop'));
+    row.addEventListener('drop', event => {
+      event.preventDefault();
+      if (draggedLayer) moveLayer(draggedLayer, index);
+    });
+    row.addEventListener('dragend', () => {
+      draggedLayer = undefined;
+      $('layers').querySelectorAll('.drop').forEach(target => target.classList.remove('drop'));
+    });
+    return row;
+  }));
+}
+function moveLayer(id, index) {
+  const layers = currentScene().layers;
+  const previous = layers.findIndex(layer => layer.id === id);
+  if (previous < 0 || previous === index || index < 0 || index >= layers.length) return;
+  const [layer] = layers.splice(previous, 1);
+  layers.splice(index, 0, layer);
+  renderLayers();
+  renderTracks();
+  paintEditor();
+  save('已更新圖層順序。');
+}
+function renderTracks() {
+  $('tracks').replaceChildren(...[...currentScene().layers].reverse().map(layer => {
+    const row = document.createElement('div');
+    row.className = 'track' + (layer.id === selectedID ? ' selected' : '');
+    const rail = document.createElement('div');
+    rail.className = 'key-track';
+    const playhead = document.createElement('span');
+    playhead.className = 'playhead';
+    rail.append(playhead);
+    for (const frame of layer.keys) {
+      const button = control('', () => {
+        progress = frame.at;
+        selectLayer(layer.id);
+        $('tracks').querySelector(`[data-at="${frame.at}"][data-layer="${CSS.escape(layer.id)}"]`)?.focus();
+      }, 'diamond');
+      button.style.left = `${frame.at}%`;
+      button.dataset.at = frame.at;
+      button.dataset.layer = layer.id;
+      button.title = `${layer.name} · ${frame.at}%`;
+      button.setAttribute('aria-label', button.title);
+      rail.append(button);
+    }
+    row.append(control(layer.name, () => selectLayer(layer.id)), rail);
+    return row;
+  }));
+}
+function paintEditor() {
+  $('progress').value = progress;
+  $('percent').value = `${progress}%`;
+  for (const head of $('tracks').querySelectorAll('.playhead')) head.style.left = `${progress}%`;
+  for (const point of $('tracks').querySelectorAll('.diamond')) {
+    point.setAttribute('aria-current', String(Number(point.dataset.at) === progress && point.dataset.layer === selectedID));
+  }
+  stageView.paint(progress, selectedID);
+  const layer = selectedLayer();
+  const pose = layer ? poseAt(layer, progress) : defaults;
+  const atKey = layer?.keys.some(key => key.at === progress);
+  const frame = layer?.frames ? layer.frames.indexOf(frameAt(layer, progress)) + 1 : 0;
+  const afterLastKey = layer && progress > layer.keys.at(-1).at;
+  const detail = frame ? `第 ${frame}／${layer.frames.length} 格` : layer?.locked ? '圖層已鎖定' : atKey ? '已設關鍵幀' : afterLastKey ? '沿用上一個設定' : '目前為補間位置';
+  $('key-status').textContent = layer ? `${progress}% · ${detail}` : '選取景片後即可編輯。';
+  $('add-key').disabled = !layer || layer.locked || atKey;
+  $('inherit-key').disabled = !layer || layer.locked || !layer.keys.some(key => key.at < progress);
+  $('remove-key').disabled = !layer || layer.locked || !atKey || layer.keys.length === 1;
+  $('parallax').disabled = !layer || layer.locked;
+  for (const input of inputs) {
+    input.disabled = !layer || layer.locked;
+    const field = input.dataset.field;
+    if (field === 'scale' && layer) {
+      input.min = round(100 * limits.width[0] / layer.baseWidth);
+      input.max = round(100 * limits.width[1] / layer.baseWidth);
+      input.value = round(100 * pose.width / layer.baseWidth);
+    } else input.value = layer ? round(pose[field]) : '';
+  }
+}
+function selectLayer(id) {
+  selectedID = id;
+  renderLayers();
+  renderTracks();
+  paintEditor();
+}
+function selectScene(index) {
+  sceneIndex = index;
+  progress = 0;
+  const scene = currentScene();
+  selectedID = scene.layers.findLast(layer => layer.visible && !layer.locked)?.id ?? scene.layers.findLast(layer => layer.visible)?.id;
+  $('scene-title').textContent = scene.name;
+  $('distance').value = scene.distance;
+  renderSceneList();
+  renderLayers();
+  renderTracks();
+  stageView = mountStage($('stage'), scene, true);
+  paintEditor();
+}
+
+function alphaAt(image, x, y) {
+  const w = image.clientWidth;
+  const h = image.clientHeight;
+  if (!w || !h || x < 0 || x >= w || y < 0 || y >= h) return 0;
+  if (!hitMasks.has(image)) {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 330 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    try {
+      const context = canvas.getContext('2d', {willReadFrequently: true});
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      hitMasks.set(image, context.getImageData(0, 0, canvas.width, canvas.height));
+    } catch { hitMasks.set(image, null); }
+  }
+  const mask = hitMasks.get(image);
+  if (!mask) return 255;
+  const cell = Math.floor(y / h * mask.height) * mask.width + Math.floor(x / w * mask.width);
+  return mask.data[4 * cell + 3];
+}
+function beginDrag(event, layer, pose, rect, x, y, scaleAxis = null) {
+  drag = {id: event.pointerId, layer, pose: {...pose}, at: progress, x, y, rect, scaleAxis,
+    before: layer.keys.map(key => ({...key})), changed: false};
+  $('stage').setPointerCapture(event.pointerId);
+}
+$('stage').addEventListener('pointerdown', event => {
+  if (event.button !== 0 || drag) return;
+  const rect = $('stage').getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  if (event.target.dataset.corner) {
+    const layer = selectedLayer();
+    if (!layer || layer.locked || !layer.visible) return;
+    const pose = poseAt(layer, progress);
+    const axisX = x - rect.width * pose.x / 100;
+    const axisY = y - rect.height * pose.y / 100;
+    const lengthSquared = axisX * axisX + axisY * axisY;
+    if (lengthSquared > 0) beginDrag(event, layer, pose, rect, x, y, {x: axisX, y: axisY, lengthSquared});
+    return;
+  }
+  for (const layer of [...currentScene().layers].reverse()) {
+    if (!layer.visible || layer.locked) continue;
+    const {image} = stageView.items.get(layer.id);
+    const pose = poseAt(layer, progress);
+    if (!image.naturalWidth || pose.opacity < 1) continue;
+    const dx = x - rect.width * pose.x / 100;
+    const dy = y - rect.height * pose.y / 100;
+    const angle = pose.angle * Math.PI / 180;
+    const localX = image.clientWidth / 2 + dx * Math.cos(angle) + dy * Math.sin(angle);
+    const localY = image.clientHeight / 2 - dx * Math.sin(angle) + dy * Math.cos(angle);
+    if (alphaAt(image, localX, localY) < 20) continue;
+    if (selectedID !== layer.id) selectLayer(layer.id);
+    beginDrag(event, layer, pose, rect, x, y);
+    break;
+  }
+});
+$('stage').addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const dx = event.clientX - drag.rect.left - drag.x;
+  const dy = event.clientY - drag.rect.top - drag.y;
+  if (!drag.changed && Math.hypot(dx, dy) < 3) return;
+  drag.changed = true;
+  const {pose, scaleAxis, rect} = drag;
+  if (scaleAxis) {
+    const alongAxis = (dx * scaleAxis.x + dy * scaleAxis.y) / scaleAxis.lengthSquared;
+    writeKey(drag.layer, drag.at, {width: pose.width * (1 + alongAxis)});
+  } else writeKey(drag.layer, drag.at, {x: pose.x + 100 * dx / rect.width, y: pose.y + 100 * dy / rect.height});
+  paintEditor();
+});
+function finishDrag(event, cancel) {
+  if (!drag || drag.id !== event.pointerId) return;
+  const {layer, at, before, changed, scaleAxis} = drag;
+  drag = undefined;
+  if (!changed) return;
+  if (cancel) layer.keys = before;
+  else save(`已儲存 ${layer.name} 在 ${at}% 的${scaleAxis ? '縮放' : '位置'}。`);
+  renderTracks();
+  paintEditor();
+}
+$('stage').addEventListener('pointerup', event => finishDrag(event, false));
+$('stage').addEventListener('pointercancel', event => finishDrag(event, true));
+$('stage').addEventListener('lostpointercapture', event => finishDrag(event, true));
+$('progress').addEventListener('input', event => {
+  progress = Number(event.target.value);
+  paintEditor();
+});
+$('distance').addEventListener('change', event => {
+  const scene = currentScene();
+  if (Number.isFinite(event.target.valueAsNumber)) scene.distance = clamp(event.target.valueAsNumber, 20, 1500);
+  event.target.value = scene.distance;
+  save(`這一幕的捲動距離為 ${scene.distance}vh。`);
+});
+for (const input of inputs) input.addEventListener('change', () => {
+  const layer = selectedLayer();
+  if (!layer || layer.locked || !Number.isFinite(input.valueAsNumber)) { paintEditor(); return; }
+  const field = input.dataset.field;
+  const changes = field === 'scale' ? {width: layer.baseWidth * input.valueAsNumber / 100} : {[field]: input.valueAsNumber};
+  writeKey(layer, progress, changes);
+  renderTracks();
+  paintEditor();
+  save(`已儲存 ${layer.name} 在 ${progress}% 的關鍵幀。`);
+});
+$('add-key').addEventListener('click', () => {
+  const layer = selectedLayer();
+  if (!layer || layer.locked) return;
+  writeKey(layer, progress, poseAt(layer, progress));
+  renderTracks();
+  paintEditor();
+  save(`已新增 ${progress}% 的關鍵幀。`);
+});
+$('inherit-key').addEventListener('click', () => {
+  const layer = selectedLayer();
+  const previous = layer?.keys.findLast(key => key.at < progress);
+  if (!previous || layer.locked) return;
+  writeKey(layer, progress, poseAt(layer, previous.at));
+  renderTracks();
+  paintEditor();
+  save(`${progress}% 已沿用 ${previous.at}% 的構圖。`);
+});
+$('remove-key').addEventListener('click', () => {
+  const layer = selectedLayer();
+  if (!layer || layer.locked || layer.keys.length < 2) return;
+  const keys = layer.keys.filter(key => key.at !== progress);
+  const missing = fields.filter(field => !keys.some(key => Object.hasOwn(key, field)));
+  const remaining = keys[0];
+  const values = missing.map(field => [field, valueAt(layer.keys, field, remaining.at)]);
+  layer.keys = keys;
+  if (missing.length) writeKey(layer, remaining.at, Object.fromEntries(values));
+  renderTracks();
+  paintEditor();
+  save(`已刪除 ${progress}% 的關鍵幀。`);
+});
+$('parallax').addEventListener('change', event => {
+  const layer = selectedLayer();
+  const amount = Number(event.target.value);
+  event.target.value = '';
+  if (!layer || layer.locked || !amount) return;
+  const start = poseAt(layer, 0);
+  writeKey(layer, 0, {x: start.x});
+  writeKey(layer, 100, {x: start.x - amount});
+  progress = 100;
+  renderTracks();
+  paintEditor();
+  save(`已設定 ${layer.name} 的終點，從起點左移 ${amount}%。`);
+});
+
+function validAsset(path) {
+  if (typeof path !== 'string') return false;
+  if (path.startsWith('demo:')) return Object.hasOwn(demos, path.slice(5));
+  return imageTypes.test(path) && !/[:\\]/.test(path) && path.split('/').every(part => part && part !== '.' && part !== '..');
+}
+function readProject(value) {
+  const legacy = value?.version === 1;
+  if ((!legacy && value?.version !== projectVersion) || !Array.isArray(value.scenes) || !value.scenes.length) throw new Error('這個檔案缺少可讀取的場景。');
+  const sceneIDs = new Set();
+  return {version: projectVersion, scenes: value.scenes.map(scene => {
+    if (typeof scene?.id !== 'string' || !scene.id || sceneIDs.has(scene.id) || typeof scene.name !== 'string' || !Array.isArray(scene.layers) || !Number.isFinite(scene.distance)) throw new Error('場景資料格式有誤。');
+    sceneIDs.add(scene.id);
+    const layerIDs = new Set();
+    const layers = scene.layers.map(layer => {
+      if (typeof layer?.id !== 'string' || !layer.id || layerIDs.has(layer.id) || typeof layer.name !== 'string' || !validAsset(layer.asset) || !Array.isArray(layer.keys) || !layer.keys.length) throw new Error(`「${scene.name}」有一個圖層或素材路徑無法讀取。`);
+      layerIDs.add(layer.id);
+      const times = new Set();
+      const safe = layer.keys.map(key => {
+        if (!Number.isInteger(key?.at) || key.at < 0 || key.at > 100 || times.has(key.at)) throw new Error(`「${layer.name}」的關鍵幀格式有誤。`);
+        const specified = legacy ? fields : fields.filter(field => Object.hasOwn(key, field));
+        if (!specified.length || !specified.every(field => Number.isFinite(key[field]))) throw new Error(`「${layer.name}」的關鍵幀格式有誤。`);
+        times.add(key.at);
+        return {at: key.at, ...Object.fromEntries(specified.map(field => [field, clamp(key[field], ...limits[field])]))};
+      }).sort((a, b) => a.at - b.at);
+      if (!fields.every(field => safe.some(key => Object.hasOwn(key, field)))) throw new Error(`「${layer.name}」缺少景片的構圖設定。`);
+      const baseWidth = Number.isFinite(layer.baseWidth) ? clamp(layer.baseWidth, ...limits.width) : valueAt(safe, 'width', 0);
+      const result = {id: layer.id, name: layer.name, asset: layer.asset, visible: layer.visible !== false, locked: layer.locked === true, baseWidth, keys: legacy ? compactLegacyKeys(safe) : safe};
+      if (layer.frames !== undefined) {
+        if (!Array.isArray(layer.frames) || layer.frames.length < 2 || layer.frames[0] !== layer.asset || !layer.frames.every(validAsset)) throw new Error(`「${layer.name}」的連續畫格格式有誤。`);
+        result.frames = [...layer.frames];
+      }
+      return result;
+    });
+    return {id: scene.id, name: scene.name, distance: clamp(scene.distance, 20, 1500), layers};
+  })};
+}
+function layerRank(filename) {
+  if (/背景|遠景|background|backdrop|\bbg\d*\b/i.test(filename.replaceAll('_', ' '))) return 0;
+  if (/中景|midground|middle/i.test(filename)) return 1;
+  if (/前景|foreground|\bchair\b/i.test(filename)) return 4;
+  if (/人物|主角|角色|character|person|\b(?:girl|boy)\b/i.test(filename)) return 3;
+  return 2;
+}
+function createLayer(path, file) {
+  const name = file.name.replace(imageTypes, '');
+  const rank = layerRank(name);
+  return new Promise(resolve => {
+    const image = new Image();
+    function build() {
+      const ratio = image.naturalWidth / image.naturalHeight;
+      const fullStage = Number.isFinite(ratio) && Math.abs(ratio / (16 / 9) - 1) < .08;
+      const width = rank === 0 ? clamp(Math.max(100, 100 * ratio / (16 / 9) || 100), 100, 400) : fullStage ? 100 : rank === 3 ? 22 : 47;
+      const pose = {...defaults, width: round(width), y: fullStage || rank === 0 ? 50 : rank >= 3 ? 68 : 56};
+      resolve({id: path, name, asset: path, visible: true, locked: rank === 0, baseWidth: pose.width, keys: [{at: 0, ...pose}]});
+    }
+    image.onload = image.onerror = build;
+    image.src = assetURL(path);
+  });
+}
+function numberedFrames(entries) {
+  if (entries.length < 2) return [];
+  const found = entries.map(([path, file]) => ({path, match: /^(\d+)\.(jpe?g|png|webp)$/i.exec(file.name)}));
+  if (found.some(frame => !frame.match)) return [];
+  found.sort((a, b) => Number(a.match[1]) - Number(b.match[1]));
+  const first = Number(found[0].match[1]);
+  if (first > 1 || found.some((frame, i) => Number(frame.match[1]) !== first + i)) return [];
+  return found.map(frame => frame.path);
+}
+function applyNovelSetup(scene) {
+  const byName = name => scene.layers.find(layer => layer.asset === `${scene.id}/${name}`);
+  function set(name, frames) {
+    const layer = byName(name);
+    if (!layer) return;
+    const base = layer.keys[0];
+    layer.keys = [];
+    for (const [at, pose] of frames) writeKey(layer, at, at === 0 ? {...base, ...pose} : pose);
+    layer.baseWidth = layer.keys[0].width;
+  }
+  if (scene.id === '2') {
+    scene.name = 'Scene 2 · 椅子與人物';
+    scene.distance = 175;
+    set('bg.jpg', [[0, {x: 50, width: 108}], [100, {x: 48.5, width: 110}]]);
+    set('girl.png', [[0, {x: 69, y: 70, width: 32}], [55, {x: 62, y: 66, width: 35}], [100, {x: 58, y: 68, width: 36}]]);
+    set('chair.png', [[0, {x: 78, y: 90, width: 29}], [55, {x: 87, y: 91, width: 31}], [100, {x: 103, y: 94, width: 35}]]);
+  }
+  if (scene.id === '10' && scene.layers[0]?.frames) {
+    scene.name = 'Scene 10 · 連續畫格';
+    scene.distance = 230;
+  }
+  if (scene.id === '18') {
+    scene.name = 'Scene 18 · 光線轉換';
+    set('bg2.jpg', [[0, {opacity: 0}], [32, {opacity: 0}], [82, {opacity: 100}], [100, {opacity: 100}]]);
+    set('girl.png', [[0, {x: 31, y: 69, width: 47}], [100, {x: 27, y: 69, width: 50}]]);
+  }
+  if (scene.id === '1' || scene.id === 'final') {
+    for (const layer of scene.layers) {
+      const name = layer.asset.split('/').at(-1);
+      if (scene.id === 'final' ? name !== 'bg.jpg' : /^(?:arrow|better|scroll|text)\.png$/.test(name)) layer.visible = false;
+    }
+  }
+}
+async function importFolder(entries, directory = null) {
+  const groups = new Map();
+  let configuration;
+  for (const entry of entries) {
+    const file = entry.file ?? entry;
+    const relativePath = entry.path ?? file.webkitRelativePath;
+    const parts = relativePath.split('/');
+    if (parts.length === 2 && file.name === projectFilename) configuration = file;
+    if (!imageTypes.test(file.name)) continue;
+    const index = parts.findIndex((part, i) => i < parts.length - 1 && folderName.test(part));
+    if (index === -1) continue;
+    const id = parts[index].toLowerCase();
+    const path = [id, ...parts.slice(index + 1)].join('/');
+    if (!validAsset(path)) continue;
+    if (!groups.has(id)) groups.set(id, new Map());
+    groups.get(id).set(path, file);
+  }
+  if (!groups.size) throw new Error('請選擇包含 0–19 或 final 子資料夾的素材目錄，或直接選擇其中一幕的資料夾。');
+  const novel = ['2/bg.jpg', '2/chair.png', '2/girl.png', '10/1.jpg', '10/24.jpg', '11bis/bg.jpg', '18/bg2.jpg']
+    .every(path => groups.get(path.split('/')[0])?.has(path));
+  let scenes = project.scenes.filter(scene => !scene.id.startsWith('demo-'));
+  const selected = currentScene().id;
+  let useConfiguration = false;
+  const switchingFolder = sourceDirectory && directory && !await sourceDirectory.isSameEntry(directory);
+  if (switchingFolder) scenes = [];
+  if (!scenes.length && configuration) {
+    const configured = readProject(JSON.parse(await configuration.text()));
+    const assets = new Set([...groups.values()].flatMap(group => [...group.keys()]));
+    if ([...assetPaths(configured.scenes)].every(path => assets.has(path))) {
+      scenes = configured.scenes;
+      useConfiguration = true;
+    }
+  }
+  const stored = new Map();
+  for (const [id, filesByPath] of groups) {
+    let scene = scenes.find(candidate => candidate.id === id);
+    const isNew = !scene;
+    if (!scene) {
+      scene = {id, name: id === 'final' ? 'Final' : `Scene ${id}`, distance: 150, layers: []};
+      scenes.push(scene);
+    }
+    const ordered = [...filesByPath].sort((a, b) => layerRank(a[1].name) - layerRank(b[1].name) || a[0].localeCompare(b[0], 'zh-Hant', {numeric: true}));
+    const known = new Set(scene.layers.flatMap(layer => layer.frames ?? [layer.asset]));
+    const newLayers = [];
+    for (const [path, file] of ordered) {
+      setObjectURL(path, file);
+      stored.set(path, file);
+      if (!known.has(path)) newLayers.push([path, file]);
+    }
+    const frames = isNew ? numberedFrames(ordered) : [];
+    if (frames.length) {
+      scene.layers.push({id: frames[0], name: `連續畫格（${frames.length} 張）`, asset: frames[0], frames, visible: true, locked: true, baseWidth: defaults.width, keys: [{at: 0, ...defaults}]});
+      if (novel) applyNovelSetup(scene);
+      continue;
+    }
+    for (let offset = 0; offset < newLayers.length; offset += 6) {
+      const batch = await Promise.all(newLayers.slice(offset, offset + 6).map(([path, file]) => createLayer(path, file)));
+      for (const layer of batch) {
+        const rank = layerRank(layer.name);
+        const after = scene.layers.findIndex(existing => layerRank(existing.name) > rank);
+        scene.layers.splice(after === -1 ? scene.layers.length : after, 0, layer);
+      }
+    }
+    if (novel && isNew) applyNovelSetup(scene);
+  }
+  const order = id => id === 'final' ? 20 : /^\d+bis$/.test(id) ? Number.parseInt(id, 10) + .5 : /^\d+$/.test(id) ? Number(id) : 21;
+  scenes.sort((a, b) => order(a.id) - order(b.id));
+  project = {version: projectVersion, scenes};
+  sourceDirectory = directory;
+  save(useConfiguration ? `已開啟 ${projectFilename}，並連結 ${stored.size} 張景片。` : `已讀取 ${groups.size} 幕、${stored.size} 張景片。`, stored);
+  const index = scenes.findIndex(scene => scene.id === selected);
+  const example = novel ? scenes.findIndex(scene => scene.id === '2') : 0;
+  selectScene(index === -1 ? example : index);
+}
+async function runFileAction(action) {
+  const disabled = ['choose-folder', 'choose-json', 'export-json', 'preview'].map($);
+  disabled.forEach(button => { button.disabled = true; });
+  const layout = $('editor').querySelector('.layout');
+  layout.inert = true;
+  try { await action(); }
+  catch (error) {
+    if (error.name !== 'AbortError') tell(error.message || '無法讀取或儲存檔案。');
+  }
+  finally {
+    layout.inert = false;
+    disabled.forEach(button => { button.disabled = false; });
+  }
+}
+async function loadFromInput(input, action) {
+  const files = [...input.files];
+  input.value = '';
+  if (files.length) await runFileAction(() => action(files));
+}
+async function collectFolder(directory, prefix = directory.name) {
+  const entries = [];
+  for await (const [name, handle] of directory.entries()) {
+    if (name.startsWith('.')) continue;
+    const path = `${prefix}/${name}`;
+    if (handle.kind === 'directory') entries.push(...await collectFolder(handle, path));
+    else if (imageTypes.test(name) || name === projectFilename) entries.push({file: await handle.getFile(), path});
+  }
+  return entries;
+}
+$('choose-folder').addEventListener('click', () => {
+  if (!window.showDirectoryPicker) { $('folder').click(); return; }
+  runFileAction(async () => {
+    const directory = await window.showDirectoryPicker({id: pickerID, mode: 'readwrite'});
+    tell('正在讀取素材資料夾…');
+    await importFolder(await collectFolder(directory), directory);
+  });
+});
+$('choose-json').addEventListener('click', () => $('json').click());
+$('folder').addEventListener('change', () => loadFromInput($('folder'), async files => {
+  tell('正在讀取素材資料夾…');
+  await importFolder(files);
+}));
+$('json').addEventListener('change', () => loadFromInput($('json'), async ([file]) => {
+  const data = readProject(JSON.parse(await file.text()));
+  await loadAssets(data.scenes);
+  const previousAssets = assetPaths(project.scenes);
+  if ([...assetPaths(data.scenes)].some(path => !previousAssets.has(path))) sourceDirectory = null;
+  project = data;
+  save(`已開啟 ${project.scenes.length} 幕的設定。`);
+  selectScene(0);
+}));
+async function confirmAssetFolder(directory) {
+  const paths = [...assetPaths(project.scenes)].filter(path => !path.startsWith('demo:'));
+  if (!paths.length) return;
+  const files = new Set((await collectFolder(directory)).map(entry => entry.path));
+  const rooted = directory.name.toLowerCase();
+  const contains = path => files.has(`${directory.name}/${path}`) ||
+    path.startsWith(`${rooted}/`) && files.has(`${directory.name}/${path.slice(rooted.length + 1)}`);
+  if (!paths.every(contains)) throw new Error('這個資料夾缺少此專案的素材。請選擇原本匯入的素材資料夾。');
+}
+async function exportProject() {
+  const content = JSON.stringify(project, null, 2) + '\n';
+  if (!window.showDirectoryPicker) {
+    const url = URL.createObjectURL(new Blob([content], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = projectFilename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    tell('此瀏覽器以下載方式匯出。選擇存檔位置時，請指定原素材資料夾。');
+    return;
+  }
+  let directory = sourceDirectory;
+  if (directory) {
+    const permission = await directory.requestPermission({mode: 'readwrite'});
+    if (permission !== 'granted') { tell('尚未授權寫入素材資料夾。'); return; }
+  } else {
+    directory = await window.showDirectoryPicker({id: pickerID, mode: 'readwrite'});
+    await confirmAssetFolder(directory);
+  }
+  const file = await directory.getFileHandle(projectFilename, {create: true});
+  const writable = await file.createWritable();
+  try {
+    await writable.write(content);
+    await writable.close();
+  } catch (error) {
+    await writable.abort().catch(() => {});
+    throw error;
+  }
+  sourceDirectory = directory;
+  save(`已儲存到 ${directory.name}/${projectFilename}。`);
+}
+$('export-json').addEventListener('click', () => runFileAction(exportProject));
+
+function drawPlayer() {
+  previewFrame = 0;
+  const top = window.scrollY;
+  const viewport = window.innerHeight;
+  let active;
+  for (const entry of playerScenes) {
+    const rect = entry.section.getBoundingClientRect();
+    if (rect.bottom >= -viewport && rect.top <= 2 * viewport) {
+      if (!entry.renderer) entry.renderer = mountStage(entry.stage, entry.scene, false);
+      const distance = entry.section.offsetHeight - entry.sticky.offsetHeight;
+      const at = clamp(-rect.top * 100 / Math.max(distance, 1), 0, 100);
+      entry.renderer.paint(at);
+      if (!active || rect.top <= 0 && rect.bottom > 0) active = {entry, at};
+    }
+  }
+  if (active && top < $('player-scenes').offsetHeight) {
+    $('player-progress').value = `${active.entry.scene.name} · ${Math.round(active.at)}%`;
+  } else $('player-progress').value = '結尾';
+}
+function queuePlayer() {
+  if (!$('player').hidden && !previewFrame) previewFrame = requestAnimationFrame(drawPlayer);
+}
+function enterPlayer() {
+  scrollBeforePreview = window.scrollY;
+  playerScenes = project.scenes.map(scene => {
+    const section = document.createElement('section');
+    section.setAttribute('aria-label', scene.name);
+    section.style.height = `calc(100dvh + ${scene.distance}dvh)`;
+    const sticky = document.createElement('div');
+    sticky.className = 'sticky';
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    section.append(sticky);
+    sticky.append(stage);
+    return {scene, section, sticky, stage, renderer: null};
+  });
+  $('player-scenes').replaceChildren(...playerScenes.map(entry => entry.section));
+  $('editor').hidden = true;
+  $('player').hidden = false;
+  const entry = playerScenes[sceneIndex];
+  window.scrollTo(0, entry.section.offsetTop + (entry.section.offsetHeight - entry.sticky.offsetHeight) * progress / 100);
+  $('exit-preview').focus({preventScroll: true});
+  drawPlayer();
+}
+function exitPlayer() {
+  if ($('player').hidden) return;
+  if (previewFrame) cancelAnimationFrame(previewFrame);
+  previewFrame = 0;
+  $('player').hidden = true;
+  $('player-scenes').replaceChildren();
+  playerScenes = [];
+  $('editor').hidden = false;
+  window.scrollTo(0, scrollBeforePreview);
+  $('preview').focus({preventScroll: true});
+}
+$('preview').addEventListener('click', enterPlayer);
+$('exit-preview').addEventListener('click', exitPlayer);
+$('preview-start').addEventListener('click', () => { window.scrollTo(0, 0); drawPlayer(); });
+addEventListener('scroll', queuePlayer, {passive: true});
+addEventListener('resize', queuePlayer);
+addEventListener('keydown', event => { if (event.key === 'Escape') exitPlayer(); });
+
+// Demo artwork uses separate transparent plates to make occlusion and dragging easy to try.
+function makeDemoImages() {
+  const art = {};
+  function raster(name, width, height, draw) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const c = canvas.getContext('2d');
+    const rect = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+    const poly = (color, points) => {
+      c.fillStyle = color;
+      c.beginPath();
+      points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+      c.closePath();
+      c.fill();
+    };
+    const circle = (x, y, r, color) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(x, y, r, 0, 2 * Math.PI);
+      c.fill();
+    };
+    const line = (color, weight, points) => {
+      c.strokeStyle = color;
+      c.lineWidth = weight;
+      c.lineCap = 'round';
+      c.beginPath();
+      points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+      c.stroke();
+    };
+    draw(c, rect, poly, circle, line);
+    const pixels = c.getImageData(0, 0, width, height);
+    let seed = 87371;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      if (!pixels.data[i + 3]) continue;
+      seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+      const delta = ((seed >>> 26) - 32) * .39;
+      pixels.data[i] += delta;
+      pixels.data[i + 1] += delta;
+      pixels.data[i + 2] += delta;
+    }
+    c.putImageData(pixels, 0, 0);
+    art[name] = canvas.toDataURL('image/webp', .88);
+  }
+  function landscape(name, sunset, platform) {
+    raster(name, 960, 540, (c, rect, poly, circle, line) => {
+      const sky = c.createLinearGradient(0, 0, 0, 450);
+      sky.addColorStop(0, sunset ? '#65777c' : '#78a7a9');
+      sky.addColorStop(1, sunset ? '#f2a876' : '#f4db9b');
+      rect(0, 0, 960, 540, sky);
+      circle(sunset ? 697 : 755, sunset ? 225 : 142, sunset ? 56 : 40, sunset ? '#fbd396' : '#f5e0aa');
+      for (let i = 0; i < 9; i++) {
+        const x = i * 127 - 40;
+        const y = 185 + 22 * Math.sin(i * 2.4);
+        poly(sunset ? '#e4a784' : '#cfddd0', [[x,y],[x+21,y-11],[x+42,y-13],[x+54,y-6],[x+86,y-6],[x+109,y+4],[x+22,y+7]]);
+      }
+      poly(sunset ? '#666e67' : '#819797', [[0,321],[90,281],[155,305],[256,264],[348,304],[463,272],[560,312],[680,273],[769,306],[866,252],[960,284],[960,420],[0,420]]);
+      poly(sunset ? '#444f51' : '#527579', [[0,352],[125,320],[237,343],[339,327],[400,345],[480,326],[612,342],[747,307],[861,334],[960,307],[960,420],[0,420]]);
+      rect(0, 365, 960, 175, sunset ? '#9d785a' : '#baa882');
+      poly(sunset ? '#553f39' : '#586e6a', [[0,420],[960,369],[960,404],[0,504]]);
+      line('#e0c79b', 4, [[-20,437],[960,376]]);
+      line('#ceb992', 3, [[-20,476],[960,395]]);
+      if (!sunset) {
+        const x = platform ? 252 : 590;
+        poly('#e0c59b', [[x-24,335],[x+13,310],[960,279],[960,367],[x,383],[x-24,367]]);
+        poly('#ae6848', [[x-23,352],[960,316],[960,329],[x-22,366]]);
+        poly('#88988b', [[x-22,369],[960,343],[960,364],[x,383]]);
+        for (let i = x + 12; i < 968; i += 48) {
+          const y = 323 - (i-x)*.034;
+          poly('#496a6e', [[i,y],[i+34,y-1],[i+34,y+17],[i,y+19]]);
+        }
+      }
+      if (!platform && !sunset) {
+        poly('#c8ae7a', [[0,407],[960,376],[960,540],[0,540]]);
+        for (let x = -100; x < 1600; x += 185) line('#8d8d71', 1.4, [[480+(x-480)*.23,391],[x,540]]);
+        for (const y of [415,445,491,535]) line('#9e9874', 1.4, [[0,y],[960,y-13]]);
+        poly('#6d8177', [[106,540],[309,540],[408,405],[381,403]]);
+        poly('#798979', [[545,540],[779,540],[827,386],[789,388]]);
+        poly('#eed393', [[234,540],[382,540],[494,402],[461,404]]);
+      }
+    });
+  }
+  landscape('room', false, false);
+  landscape('platform', false, true);
+  landscape('sunset', true, true);
+  raster('windows', 960, 540, (c, rect, poly, circle, line) => {
+    poly('#365457', [[0,0],[960,0],[960,34],[214,209],[0,145]]);
+    poly('#a99a76', [[50,0],[222,0],[339,149],[284,168]]);
+    poly('#627875', [[347,0],[429,0],[583,95],[541,106]]);
+    poly('#847e62', [[934,0],[960,0],[960,45],[285,192],[235,176]]);
+    poly('#354f4f', [[0,142],[258,174],[258,195],[0,171]]);
+    poly('#c4ad80', [[152,34],[217,62],[238,420],[151,442]]);
+    poly('#a38c68', [[152,34],[176,47],[176,433],[152,442]]);
+    line('#254347', 12, [[229,190],[960,44]]);
+    line('#345457', 10, [[234,320],[960,230]]);
+    line('#324846', 11, [[235,414],[960,386]]);
+    for (const [x,y] of [[290,178],[391,157],[504,135],[634,107],[786,78],[908,51]]) {
+      line('#304d50', 8 + x / 120, [[x,y],[x+3,410-(x-235)*.033]]);
+      line('#63807a', 2, [[x+4,y],[x+7,407-(x-235)*.033]]);
+    }
+    for (const [x, y, r] of [[320,178,14],[471,123,18]]) {
+      line('#263c3b', 2, [[x,y-62],[x,y]]);
+      circle(x,y,r,'#ffe1a4');
+    }
+    poly('#324745', [[0,326],[147,358],[147,507],[0,518]]);
+    for (let i = 0; i < 3; i++) {
+      const y = 345 + i * 48;
+      for (let j = 0; j < 13; j++) rect(j * 11, y + j * 1.6 - ((j*7)%13), 7, 26, ['#9d7856','#c19e67','#657b73','#b6754c'][j%4]);
+      line('#9a7953', 5, [[0,y+29],[147,y+51]]);
+    }
+    poly('#644b37', [[0,464],[111,446],[214,463],[73,485],[0,481]]);
+    line('#413e34', 8, [[76,481],[68,540]]);
+  });
+  raster('awning', 960, 540, (c, rect, poly, circle, line) => {
+    poly('#394b4c', [[0,0],[814,0],[486,114],[0,246]]);
+    poly('#667673', [[0,34],[655,0],[510,53],[0,187]]);
+    poly('#a49371', [[0,121],[541,17],[479,45],[0,188]]);
+    for (const [x,y,w] of [[79,176,23],[233,141,16],[377,96,12]]) {
+      rect(x,y,w,405-y,'#405451');
+      rect(x+w-5,y,5,405-y,'#847b62');
+      line('#4c5d55',w/2,[[x+6,y+54],[x-69,y+7]]);
+    }
+  });
+  raster('person', 87, 208, (c, rect, poly, circle, line) => {
+    circle(52,25,17,'#283f40');
+    poly('#ad7d59', [[52,19],[66,24],[70,38],[63,44],[63,53],[45,52],[46,28]]);
+    poly('#283f40', [[40,28],[47,16],[58,18],[63,21],[58,33],[51,41],[47,49],[36,52]]);
+    poly('#2c484a', [[43,49],[62,48],[72,65],[69,105],[80,159],[42,168],[17,155],[30,103],[28,72]]);
+    poly('#406163', [[45,59],[54,59],[58,96],[43,130],[32,128],[43,96]]);
+    poly('#7c6247', [[22,83],[29,89],[22,136],[5,132],[6,101]]);
+    line('#293d3d',8,[[51,163],[53,193],[62,199]]);
+    line('#293d3d',9,[[40,164],[39,195],[30,198]]);
+  });
+  raster('chair', 253, 220, (c, rect, poly, circle, line) => {
+    poly('#614334', [[66,138],[70,208],[58,214],[52,143]]);
+    poly('#4a493a', [[103,138],[95,210],[80,214],[85,142]]);
+    poly('#514334', [[202,133],[234,214],[220,217],[188,148]]);
+    poly('#644735', [[168,148],[184,210],[171,216],[151,153]]);
+    poly('#6f4433', [[117,38],[132,13],[214,9],[237,27],[214,120],[194,136],[97,134]]);
+    poly('#b76541', [[117,36],[132,19],[212,12],[226,24],[203,119],[184,130],[95,127]]);
+    poly('#c17a51', [[128,33],[139,23],[222,15],[213,30],[135,47]]);
+    poly('#a75a3a', [[55,103],[110,96],[201,119],[221,140],[178,161],[57,144],[41,125]]);
+    poly('#d0814f', [[54,104],[112,102],[192,122],[211,134],[173,148],[59,134],[43,124]]);
+    line('#544533',9,[[83,145],[104,86],[129,75]]);
+    line('#897251',8,[[91,87],[144,75]]);
+    line('#554537',10,[[189,165],[213,106],[237,97]]);
+    line('#947757',8,[[196,106],[242,96]]);
+  });
+  return art;
+}
+
+async function start() {
+  const buttons = ['choose-folder', 'choose-json', 'export-json', 'preview'].map($);
+  buttons.forEach(button => { button.disabled = true; });
+  const [saved, directory] = await Promise.all([
+    transfer('readonly', store => store.get('state')).catch(() => null),
+    transfer('readonly', store => store.get('sourceDirectory')).catch(() => null)
+  ]);
+  if (saved) {
+    try {
+      const loaded = readProject(saved);
+      await loadAssets(loaded.scenes);
+      project = loaded;
+      sourceDirectory = directory;
+      tell('已還原本機草稿。');
+    } catch { tell('本機草稿無法讀取，已載入示範場景。'); }
+  } else tell('拖曳椅子或人物可在目前進度儲存位置。匯入資料夾即可編輯自己的素材。');
+  selectScene(0);
+  buttons.forEach(button => { button.disabled = false; });
+}
+start();
+</script>
+</body>
+</html>

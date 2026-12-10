@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel｜捲動閱讀</title>
+<style>
+:root{color-scheme:dark;font:14px/1.45 system-ui,'PingFang TC',sans-serif;background:#10181d;color:#f0eee7}
+*{box-sizing:border-box}body{margin:0}.scene{position:relative}.sticky{position:sticky;top:0;height:100dvh;display:grid;place-items:center;background:#10181d}.stage{position:relative;width:min(100%,177.7778dvh);aspect-ratio:16/9;overflow:hidden;isolation:isolate;background:#1c2b32}.plate{position:absolute;display:block;max-width:none;transform-origin:center;pointer-events:none;user-select:none}.reader-controls{position:fixed;inset:auto 14px max(14px,env(safe-area-inset-bottom)) auto;z-index:2;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 28px);padding:6px 8px;background:#151c21eb;border:1px solid #5a6267;border-radius:5px}.reader-controls select{font:inherit;color:inherit;background:#26323a;border:1px solid #798995;border-radius:3px;padding:4px;max-width:52vw}.reader-controls select:focus-visible{outline:2px solid #f0bd73;outline-offset:2px}.reader-controls output{font:12px ui-monospace,monospace;color:#f0bd73;min-width:3ch;text-align:right}.global-progress{position:fixed;z-index:3;inset:0 0 auto;height:3px;pointer-events:none;background:#10181d66}.global-progress span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:#f0bd73}.intro{position:absolute;z-index:1;bottom:max(23px,env(safe-area-inset-bottom));left:16px;margin:0;padding:3px 8px;border-radius:4px;background:#10181dda;color:#fcf3e6;pointer-events:none}.intro[hidden]{display:none}noscript{display:block;padding:20px}
+</style>
+</head>
+<body>
+<noscript>請在支援 JavaScript 的瀏覽器開啟此閱讀版。</noscript>
+<div class="global-progress" aria-hidden="true"><span id="story-progress"></span></div>
+<main id="story" aria-label="捲動故事"></main>
+<nav class="reader-controls" aria-label="場景導覽">
+  <label for="scene-selection">場景</label><select id="scene-selection"></select><output id="scene-progress" for="scene-selection">0%</output>
+</nav>
+<script id="story-data" type="application/json">{"version":2,"scenes":[{"id":"0","name":"Scene 0","distance":150,"layers":[{"id":"0/bg.jpg","name":"bg","asset":"0/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]}]},{"id":"1","name":"Scene 1","distance":150,"layers":[{"id":"1/bg.jpg","name":"bg","asset":"1/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"1/chair.png","name":"chair","asset":"1/chair.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":19.43,"y":76.21,"width":39.97,"angle":0,"opacity":100},{"at":100,"width":42.59}]},{"id":"1/arrow.png","name":"arrow","asset":"1/arrow.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"1/better.png","name":"better","asset":"1/better.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"1/desk.png","name":"desk","asset":"1/desk.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":66.74,"y":64.34,"width":69.81,"angle":0,"opacity":100},{"at":100,"width":82.85,"x":67.47,"y":64.85}]},{"id":"1/scroll.png","name":"scroll","asset":"1/scroll.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"1/text.png","name":"text","asset":"1/text.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]}]},{"id":"2","name":"Scene 2 · 椅子與人物","distance":175,"layers":[{"id":"2/bg.jpg","name":"bg","asset":"2/bg.jpg","visible":true,"locked":true,"baseWidth":108,"keys":[{"at":0,"x":50,"y":50,"width":108,"angle":0,"opacity":100},{"at":100,"x":48.5,"width":110}]},{"id":"2/girl.png","name":"girl","asset":"2/girl.png","visible":true,"locked":false,"baseWidth":32,"keys":[{"at":0,"x":51.4,"y":70.34,"width":32,"angle":0,"opacity":100},{"at":55,"x":51.4,"y":70.34,"width":32,"angle":0,"opacity":100},{"at":100,"x":51.4,"y":70.34,"width":38.95,"angle":0,"opacity":100}]},{"id":"2/chair.png","name":"chair","asset":"2/chair.png","visible":true,"locked":false,"baseWidth":29,"keys":[{"at":0,"x":81.35,"y":87.37,"width":29,"angle":0,"opacity":100},{"at":55,"x":81.35,"y":87.37,"width":29,"angle":0,"opacity":100},{"at":100,"x":82.32,"y":82.94,"width":34.9,"angle":0,"opacity":100}]}]},{"id":"3","name":"Scene 3","distance":150,"layers":[{"id":"3/bg.jpg","name":"bg","asset":"3/bg.jpg","visible":true,"locked":true,"baseWidth":104.06,"keys":[{"at":0,"x":50,"y":50,"width":104.06,"angle":0,"opacity":100}]},{"id":"3/girl.png","name":"girl","asset":"3/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":50,"y":68,"width":22,"angle":0,"opacity":100},{"at":100,"width":39.17,"x":58.4,"y":72.28}]},{"id":"3/verre.png","name":"verre","asset":"3/verre.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":61.69,"y":67.75,"width":101.75,"angle":0,"opacity":100},{"at":100,"width":101.14,"x":58.7,"y":80.91}]}]},{"id":"4","name":"Scene 4","distance":150,"layers":[{"id":"4/bg.jpg","name":"bg","asset":"4/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"4/girl.png","name":"girl","asset":"4/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":50,"y":68,"width":35.45,"angle":0,"opacity":100}]},{"id":"4/debris.png","name":"debris","asset":"4/debris.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50.34,"y":59.14,"width":84.85,"angle":0,"opacity":100},{"at":100,"width":86.91,"y":62.9,"x":51.8}]}]},{"id":"5","name":"Scene 5","distance":150,"layers":[{"id":"5/bg.jpg","name":"bg","asset":"5/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"5/dog1.png","name":"dog1","asset":"5/dog1.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":17.63,"y":53.22,"width":82.75,"angle":0,"opacity":100},{"at":100,"x":26.64,"y":55.91,"width":57.55}]},{"id":"5/dog2.png","name":"dog2","asset":"5/dog2.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":77.38,"y":56.62,"width":61.76,"angle":0,"opacity":100},{"at":100,"x":68.84,"y":67.29,"width":63.71}]}]},{"id":"6","name":"Scene 6","distance":150,"layers":[{"id":"6/bg.jpg","name":"bg","asset":"6/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"6/dog.png","name":"dog","asset":"6/dog.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":42.01,"y":31.33,"width":57.53,"angle":0,"opacity":100}]},{"id":"6/girl.png","name":"girl","asset":"6/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":59.33,"y":77.13,"width":74.26,"angle":0,"opacity":100},{"at":100,"width":88.45,"x":70.23,"y":85.1}]}]},{"id":"7","name":"Scene 7","distance":150,"layers":[{"id":"7/bg.jpg","name":"bg","asset":"7/bg.jpg","visible":true,"locked":true,"baseWidth":104.06,"keys":[{"at":0,"x":50,"y":50,"width":104.06,"angle":0,"opacity":100}]}]},{"id":"8","name":"Scene 8","distance":150,"layers":[{"id":"8/bg.jpg","name":"bg","asset":"8/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]}]},{"id":"9","name":"Scene 9","distance":150,"layers":[{"id":"9/bg.jpg","name":"bg","asset":"9/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"9/girl.png","name":"girl","asset":"9/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":51.56,"y":72.23,"width":143.68,"angle":0,"opacity":100},{"at":100,"x":65.78,"y":72.66}]}]},{"id":"10","name":"Scene 10 · 連續畫格","distance":230,"layers":[{"id":"10/1.jpg","name":"連續畫格（24 張）","asset":"10/1.jpg","frames":["10/1.jpg","10/2.jpg","10/3.jpg","10/4.jpg","10/5.jpg","10/6.jpg","10/7.jpg","10/8.jpg","10/9.jpg","10/10.jpg","10/11.jpg","10/12.jpg","10/13.jpg","10/14.jpg","10/15.jpg","10/16.jpg","10/17.jpg","10/18.jpg","10/19.jpg","10/20.jpg","10/21.jpg","10/22.jpg","10/23.jpg","10/24.jpg"],"visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]}]},{"id":"11","name":"Scene 11","distance":150,"layers":[{"id":"11/bg.jpg","name":"bg","asset":"11/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"11/girl.png","name":"girl","asset":"11/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":37.16,"y":49.25,"width":20.49,"angle":0,"opacity":100},{"at":100,"width":31.47,"x":64.47,"y":65.49}]}]},{"id":"11bis","name":"Scene 11bis","distance":150,"layers":[{"id":"11bis/bg.jpg","name":"bg","asset":"11bis/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"11bis/girl.png","name":"girl","asset":"11bis/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":52.11,"y":46.34,"width":33.57,"angle":0,"opacity":100},{"at":100,"width":52.24,"x":67.29,"y":55.47,"angle":20}]}]},{"id":"12","name":"Scene 12","distance":150,"layers":[{"id":"12/bg.jpg","name":"bg","asset":"12/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"12/car.png","name":"car","asset":"12/car.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100},{"at":100,"x":62.62,"y":54.88}]},{"id":"12/roue1.png","name":"roue1","asset":"12/roue1.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":37.82,"y":63.18,"width":5.15,"angle":0,"opacity":100},{"at":100,"x":49.15,"y":61.94}]},{"id":"12/roue2.png","name":"roue2","asset":"12/roue2.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":52.45,"y":62.41,"width":4.76,"angle":0,"opacity":100},{"at":100,"x":64.88,"y":59.95}]},{"id":"12/girl.png","name":"girl","asset":"12/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":70.73,"y":60.02,"width":55.54,"angle":0,"opacity":100},{"at":100,"x":81.22,"y":77.4,"width":61.25}]}]},{"id":"13","name":"Scene 13","distance":150,"layers":[{"id":"13/bg.jpg","name":"bg","asset":"13/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"13/tree.png","name":"tree","asset":"13/tree.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":79.18,"y":57.2,"width":47,"angle":0,"opacity":100}]},{"id":"13/girl.png","name":"girl","asset":"13/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":21.42,"y":79.95,"width":31.54,"angle":0,"opacity":100},{"at":100,"x":45.83,"y":72.8,"width":12.24}]}]},{"id":"14","name":"Scene 14","distance":150,"layers":[{"id":"14/bg.jpg","name":"bg","asset":"14/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"14/girl.png","name":"girl","asset":"14/girl.png","visible":true,"locked":false,"baseWidth":22,"keys":[{"at":0,"x":50,"y":68,"width":22,"angle":0,"opacity":100},{"at":100,"width":30.07,"x":50.46,"y":56.42}]}]},{"id":"15","name":"Scene 15","distance":150,"layers":[{"id":"15/bg.jpg","name":"bg","asset":"15/bg.jpg","visible":true,"locked":true,"baseWidth":104.06,"keys":[{"at":0,"x":50,"y":50,"width":104.06,"angle":0,"opacity":100}]}]},{"id":"16","name":"Scene 16","distance":150,"layers":[{"id":"16/bg.jpg","name":"bg","asset":"16/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"16/meuble.png","name":"meuble","asset":"16/meuble.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":11.5,"y":71.75,"width":69.63,"angle":0,"opacity":100},{"at":1,"x":5.93,"y":58.73},{"at":100,"x":-5.42,"y":57.85}]}]},{"id":"17","name":"Scene 17","distance":150,"layers":[{"id":"17/bg.jpg","name":"bg","asset":"17/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]}]},{"id":"18","name":"Scene 18 · 光線轉換","distance":150,"layers":[{"id":"18/bg.jpg","name":"bg","asset":"18/bg.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":100}]},{"id":"18/bg2.jpg","name":"bg2","asset":"18/bg2.jpg","visible":true,"locked":true,"baseWidth":112.5,"keys":[{"at":0,"x":50,"y":50,"width":112.5,"angle":0,"opacity":0},{"at":32,"opacity":0},{"at":82,"opacity":100},{"at":100,"opacity":100}]},{"id":"18/girl.png","name":"girl","asset":"18/girl.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":35.92,"y":62.12,"width":74.43,"angle":0,"opacity":100},{"at":100,"x":37.07,"y":58.3,"width":60.44}]}]},{"id":"19","name":"Scene 19","distance":150,"layers":[{"id":"19/bg.jpg","name":"bg","asset":"19/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"19/window.png","name":"window","asset":"19/window.png","visible":true,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":54.39,"y":49.49,"width":40.55,"angle":0,"opacity":100}]}]},{"id":"final","name":"Final","distance":150,"layers":[{"id":"final/bg.jpg","name":"bg","asset":"final/bg.jpg","visible":true,"locked":true,"baseWidth":100,"keys":[{"at":0,"x":50,"y":50,"width":100,"angle":0,"opacity":100}]},{"id":"final/credits-popup.png","name":"credits-popup","asset":"final/credits-popup.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/credits.png","name":"credits","asset":"final/credits.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/fb.png","name":"fb","asset":"final/fb.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/findmore.png","name":"findmore","asset":"final/findmore.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/share.png","name":"share","asset":"final/share.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/technology.png","name":"technology","asset":"final/technology.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/top.png","name":"top","asset":"final/top.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]},{"id":"final/twitter.png","name":"twitter","asset":"final/twitter.png","visible":false,"locked":false,"baseWidth":47,"keys":[{"at":0,"x":50,"y":56,"width":47,"angle":0,"opacity":100}]}]}]}</script>
+<script>window.novelArtworkParts = [];</script>
+<script src="novel-story-assets/part-01.js"></script>
+<script src="novel-story-assets/part-02.js"></script>
+<script src="novel-story-assets/part-03.js"></script>
+<script src="novel-story-assets/part-04.js"></script>
+<script src="novel-story-assets/part-05.js"></script>
+<script src="novel-story-assets/part-06.js"></script>
+<script src="novel-story-assets/part-07.js"></script>
+<script src="novel-story-assets/part-08.js"></script>
+<script src="novel-story-assets/part-09.js"></script>
+<script src="novel-story-assets/part-10.js"></script>
+<script src="novel-story-assets/part-11.js"></script>
+<script src="novel-story-assets/part-12.js"></script>
+<script src="novel-story-assets/part-13.js"></script>
+<script src="novel-story-assets/part-14.js"></script>
+<script src="novel-story-assets/part-15.js"></script>
+<script src="novel-story-assets/part-16.js"></script>
+<script src="novel-story-assets/part-17.js"></script>
+<script src="novel-story-assets/part-18.js"></script>
+<script src="novel-story-assets/part-19.js"></script>
+<script src="novel-story-assets/part-20.js"></script>
+<script src="novel-story-assets/part-21.js"></script>
+<script src="novel-story-assets/part-22.js"></script>
+<script src="novel-story-assets/part-23.js"></script>
+<script src="novel-story-assets/part-24.js"></script>
+<script src="novel-story-assets/part-25.js"></script>
+<script src="novel-story-assets/part-26.js"></script>
+<script src="novel-story-assets/part-27.js"></script>
+<script src="novel-story-assets/part-28.js"></script>
+<script src="novel-story-assets/part-29.js"></script>
+<script src="novel-story-assets/part-30.js"></script>
+<script src="novel-story-assets/part-31.js"></script>
+<script src="novel-story-assets/part-32.js"></script>
+<script src="novel-story-assets/part-33.js"></script>
+<script>
+'use strict';
+const defaults = { x: 50, y: 50, width: 100, angle: 0, opacity: 100 };
+const fields = Object.keys(defaults);
+function frameAt(layer, at) {
+  if (!layer.frames) return layer.asset;
+  const index = Math.min(layer.frames.length - 1, Math.floor(at / 100 * layer.frames.length));
+  return layer.frames[index];
+}
+function valueAt(keys, field, at) {
+  let earlier;
+  for (const key of keys) {
+    if (!Object.hasOwn(key, field)) continue;
+    if (key.at === at || (key.at > at && !earlier)) return key[field];
+    if (key.at > at) {
+      const t = (at - earlier.at) / (key.at - earlier.at);
+      const eased = t * t * (3 - 2 * t);
+      return earlier[field] + (key[field] - earlier[field]) * eased;
+    }
+    earlier = key;
+  }
+  return earlier?.[field] ?? defaults[field];
+}
+function poseAt(layer, at) {
+  return Object.fromEntries(fields.map(field => [field, valueAt(layer.keys, field, at)]));
+}
+function position(element, pose) {
+  element.style.left = `${pose.x}%`;
+  element.style.top = `${pose.y}%`;
+  element.style.width = `${pose.width}%`;
+  element.style.transform = `translate(-50%, -50%) rotate(${pose.angle}deg)`;
+}
+
+const $ = id => document.getElementById(id);
+function readData(id) {
+  const element = $(id);
+  const data = JSON.parse(element.textContent);
+  element.remove();
+  return data;
+}
+const project = readData('story-data');
+const artwork = JSON.parse(window.novelArtworkParts.join(''));
+delete window.novelArtworkParts;
+const controls = $('scene-selection');
+const progress = $('scene-progress');
+const sections = project.scenes.map((scene, index) => {
+  const section = document.createElement('section');
+  section.className = 'scene';
+  section.setAttribute('aria-label', scene.name);
+  section.style.height = `calc(100dvh + ${scene.distance}dvh)`;
+  const sticky = document.createElement('div');
+  sticky.className = 'sticky';
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  sticky.append(stage);
+  section.append(sticky);
+  if (index === 0) {
+    const intro = document.createElement('p');
+    intro.id = 'scroll-hint';
+    intro.className = 'intro';
+    intro.textContent = '↓ 向下捲動';
+    sticky.append(intro);
+  }
+  const option = document.createElement('option');
+  option.value = String(index);
+  option.textContent = scene.name;
+  controls.append(option);
+  return {scene, index, section, sticky, stage, plates: null};
+});
+$('story').append(...sections.map(entry => entry.section));
+const scrollHint = $('scroll-hint');
+
+function reveal(entry, at) {
+  if (!entry.plates) {
+    entry.plates = entry.scene.layers.filter(layer => layer.visible).map(layer => {
+      const image = document.createElement('img');
+      image.className = 'plate';
+      image.alt = '';
+      image.draggable = false;
+      entry.stage.append(image);
+      return {layer, image, asset: ''};
+    });
+  }
+  for (const plate of entry.plates) {
+    const pose = poseAt(plate.layer, at);
+    const asset = frameAt(plate.layer, at);
+    position(plate.image, pose);
+    plate.image.style.opacity = pose.opacity / 100;
+    if (asset !== plate.asset) {
+      plate.asset = asset;
+      plate.image.src = artwork[asset];
+    }
+  }
+}
+let pending = 0;
+function draw() {
+  pending = 0;
+  const view = window.innerHeight;
+  let active;
+  for (const entry of sections) {
+    const rect = entry.section.getBoundingClientRect();
+    if (rect.bottom < -view || rect.top > 2 * view) {
+      if (entry.plates) {
+        entry.stage.replaceChildren();
+        entry.plates = null;
+      }
+      continue;
+    }
+    const distance = entry.section.offsetHeight - entry.sticky.offsetHeight;
+    const at = Math.min(100, Math.max(0, -rect.top * 100 / Math.max(1, distance)));
+    reveal(entry, at);
+    if (!active || (rect.top <= 0 && rect.bottom > 0)) active = {entry, at};
+  }
+  if (active) {
+    controls.value = String(active.entry.index);
+    progress.value = `${Math.round(active.at)}%`;
+  }
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - view);
+  const overall = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  $('story-progress').style.transform = `scaleX(${overall})`;
+  scrollHint.hidden = window.scrollY > 40;
+}
+function scheduleDraw() {
+  if (!pending) pending = requestAnimationFrame(draw);
+}
+controls.addEventListener('change', () => {
+  sections[Number(controls.value)].section.scrollIntoView({block: 'start'});
+  scheduleDraw();
+});
+window.addEventListener('scroll', scheduleDraw, {passive: true});
+window.addEventListener('resize', scheduleDraw);
+draw();
+</script>
+</body>
+</html>
