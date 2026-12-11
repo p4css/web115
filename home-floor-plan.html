@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>居家平面圖編輯器</title>
+<style>
+:root{color-scheme:light;--ink:#202a26;--muted:#58645d;--line:#dbdfd7;--paper:#f7f8f4;--white:#fff;--green:#254d3d;--wash:#e9f0e9;--orange:#a7442c;font:14px/1.5 "PingFang TC","Noto Sans TC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper)}button,input,textarea,select{font:inherit;color:inherit}button,input,textarea,select{border:1px solid var(--line);border-radius:6px;background:#fff}button{padding:7px 11px;min-height:36px;cursor:pointer}button:hover{border-color:var(--green)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--wash);border-color:#94ab9b;color:#214638;font-weight:650}button.primary{color:white;background:var(--green);border-color:var(--green)}button.danger{color:#873829}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid #35664f;outline-offset:2px}input,select,textarea{padding:7px 8px;width:100%;min-width:0}textarea{resize:vertical;min-height:108px}h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+.top{min-height:70px;display:flex;gap:18px;align-items:center;justify-content:space-between;padding:12px 26px;background:var(--white);border-bottom:1px solid var(--line)}.brand{display:flex;gap:11px;align-items:center;min-width:max-content}.brand-icon{display:block;width:32px;height:32px;background:#264c3f;border-radius:6px;position:relative}.brand-icon::before,.brand-icon::after{content:"";position:absolute;border:1px solid #e0eadd;inset:7px}.brand-icon::after{inset:7px 15px 16px 7px}.brand h1{font-size:19px;letter-spacing:.05em}.actions,.inline{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.layout{display:grid;grid-template-columns:192px minmax(0,1fr) 258px;min-height:calc(100vh - 70px)}.rail,.inspector{padding:20px 15px;background:#fff;min-width:0}.rail{border-right:1px solid var(--line)}.inspector{border-left:1px solid var(--line)}.rail h2,.inspector h2{font-size:15px;margin-bottom:11px}.group+.group{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.tool-list{display:grid;gap:5px}.tool-list button{text-align:left;display:flex;align-items:center;gap:9px}.tool-list .symbol{width:18px;text-align:center;color:var(--green);font-size:17px;line-height:1}.furniture-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.furniture-grid button{padding-inline:4px}.hint,.status,.counts,.field small{font-size:12px;color:var(--muted)}.hint{margin-top:10px;min-height:3em}.workspace{padding:22px clamp(12px,2.2vw,32px);min-width:0}.work-head{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.project label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.project input{font-size:24px;font-weight:700;padding:0 3px;border-color:transparent;background:transparent;width:min(320px,100%);border-radius:3px}.project input:hover,.project input:focus{border-color:var(--line);background:#fff}
+.board{border:1px solid #cfd7cc;background:#fbfcf8;border-radius:8px;overflow:hidden}.board-bar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff;font-size:12px;color:var(--muted)}.board-bar strong{color:var(--ink);font-weight:650}.board-body{overflow:auto;display:grid;place-items:center}.board canvas{width:100%;height:auto;display:block;touch-action:none;outline-offset:-3px}.board-foot{padding:8px 12px;border-top:1px solid var(--line);background:#fff;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}.status{flex:1}.field{display:grid;gap:4px;margin:0 0 9px}.field span{font-size:12px;color:var(--muted)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.selected-kind{font-size:12px;color:var(--muted);margin:-4px 0 12px}.object-list,.story-list{display:grid;gap:5px;max-height:235px;overflow:auto}.object-list button,.story-list button{text-align:left;overflow-wrap:anywhere;min-width:0}.story-list button{display:flex;align-items:center;gap:8px}.badge{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--orange);color:#fff;font-size:11px;font-weight:700}.story-body{margin:11px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}.story-title{font-size:18px;overflow-wrap:anywhere}.inline.spaced{justify-content:space-between}
+dialog{max-width:min(420px,calc(100% - 24px));border:1px solid var(--line);border-radius:8px;padding:20px;color:var(--ink)}dialog::backdrop{background:#172d2480}dialog h2{font-size:19px;margin-bottom:8px}dialog p{margin-bottom:16px}
+@media(max-width:1050px){.layout{grid-template-columns:154px minmax(0,1fr) 222px}.rail,.inspector{padding-inline:11px}}
+@media(max-width:820px){.layout{grid-template-columns:1fr 230px}.rail{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:12px}.rail .group+.group{border:0;padding:0;margin:0}.rail h2{margin-bottom:6px}.rail .tool-list,.rail .furniture-grid{display:flex;flex-wrap:wrap}.rail .hint{min-height:0}.top{padding-inline:12px}.workspace{padding:14px 10px}}
+@media(max-width:610px){.layout{display:flex;flex-direction:column}.top{align-items:flex-start;flex-direction:column;gap:8px}.inspector{border-left:0;border-top:1px solid var(--line);padding:16px}.board canvas{min-width:490px}.board-body{place-items:start}.project input{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>居家平面圖編輯器</h1></div>
+  <div class="actions">
+    <button id="new-plan" type="button">新建／範例</button>
+    <button id="import" type="button">匯入 JSON</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button id="save" type="button">儲存 JSON</button>
+    <button id="export-image" type="button">下載 PNG</button>
+    <button id="export-story" class="primary" type="button">匯出敘事網頁</button>
+  </div>
+</header>
+<main class="layout">
+  <aside class="rail" id="tools" aria-label="繪圖工具">
+    <section class="group">
+      <h2>繪圖工具</h2>
+      <div class="tool-list">
+        <button type="button" data-tool="select"><span class="symbol" aria-hidden="true">↖</span>選取與移動</button>
+        <button type="button" data-tool="room"><span class="symbol" aria-hidden="true">□</span>畫房間</button>
+        <button type="button" data-tool="door"><span class="symbol" aria-hidden="true">◩</span>加門</button>
+        <button type="button" data-tool="window"><span class="symbol" aria-hidden="true">═</span>加窗</button>
+        <button type="button" data-tool="pin"><span class="symbol" aria-hidden="true">⊙</span>加敘事點</button>
+      </div>
+      <p class="hint" id="tool-hint"></p>
+    </section>
+    <section class="group">
+      <h2>家具</h2>
+      <div class="furniture-grid" id="furniture-tools"></div>
+    </section>
+    <section class="group inline" aria-label="編輯歷程">
+      <button id="undo" type="button">復原</button>
+      <button id="redo" type="button">重做</button>
+    </section>
+  </aside>
+  <section class="workspace" aria-label="平面圖工作區">
+    <div class="work-head">
+      <div class="project"><label for="title">專題名稱</label><input id="title" maxlength="80" value=""></div>
+      <div class="inline" aria-label="檢視方式"><button type="button" id="edit">編輯平面圖</button><button type="button" id="preview">預覽敘事</button></div>
+    </div>
+    <section class="board" aria-label="平面圖">
+      <div class="board-bar"><strong>平面圖</strong><span id="board-mode">格線吸附</span></div>
+      <div class="board-body"><canvas id="plan" width="960" height="680" tabindex="0" aria-label="平面圖畫布。可從右側選取物件並輸入座標。鍵盤可用方向鍵移動圖面游標，按 Enter 操作。"></canvas></div>
+      <div class="board-foot"><p class="status" id="status" role="status"></p><p class="counts" id="counts"></p></div>
+    </section>
+  </section>
+  <aside class="inspector" aria-label="物件與敘事">
+    <div id="edit-panel">
+      <section class="group">
+        <h2>物件設定</h2>
+        <div id="properties"></div>
+      </section>
+      <section class="group">
+        <h2>平面圖物件</h2>
+        <div class="object-list" id="objects"></div>
+      </section>
+    </div>
+    <div id="story-panel" hidden>
+      <h2>敘事順序</h2>
+      <div class="story-list" id="story-list"></div>
+      <section class="group" id="story-content" aria-live="polite"></section>
+    </div>
+  </aside>
+</main>
+<dialog id="new-dialog">
+  <form method="dialog">
+    <h2>新建平面圖</h2>
+    <p>從空白或公寓範例開始。可用「復原」取回前一張圖。</p>
+    <div class="inline"><button value="blank">空白平面圖</button><button value="sample" class="primary">載入公寓範例</button><button value="cancel" autofocus>取消</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const W = 960, H = 680, GRID = 10, STORAGE = "web115-home-floor-plan-v1";
+const canvas = $("plan");
+const ctx = canvas.getContext("2d");
+const roomColors = { "#f1e5ce":"淺米", "#eadbc9":"淺棕", "#dce8df":"鼠尾草綠", "#dce9ec":"淺藍", "#eee0e2":"淺粉", "#e8e8e1":"淺灰" };
+const furniture = {
+  sofa:{name:"沙發",w:110,h:50}, bed:{name:"床",w:100,h:130}, table:{name:"餐桌",w:110,h:70},
+  desk:{name:"書桌",w:90,h:50}, cabinet:{name:"櫃子",w:90,h:40}, counter:{name:"流理臺",w:120,h:40},
+  toilet:{name:"馬桶",w:30,h:50}, shower:{name:"淋浴間",w:70,h:70}
+};
+const toolHints = {
+  select:"點選物件後拖曳移動。選取房間後，可拖曳右下角調整大小。",
+  room:"在圖面按住並拖曳，畫出矩形房間。",
+  door:"點選房間牆邊放門。選取後可調整位置與開門方向。",
+  window:"點選房間牆邊放窗。",
+  pin:"點選圖面位置，再到右側填寫段落標題與內容。",
+  furniture:"點選圖面放下家具。可在右側調整尺寸與方向。"
+};
+const clone = data => JSON.parse(JSON.stringify(data));
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const snap = value => Math.round(value / GRID) * GRID;
+let nextId = 0;
+const makeId = () => `item-${Date.now().toString(36)}-${++nextId}`;
+const blank = () => ({version:1,title:"未命名住宅",rooms:[],openings:[],items:[],pins:[]});
+function sample() {
+  const plan = blank();
+  plan.title = "一間公寓的早晨";
+  const addRoom = (name,x,y,w,h,color) => {
+    const id = makeId();
+    plan.rooms.push({id,name,x,y,w,h,color});
+    return id;
+  };
+  const living = addRoom("客廳",160,120,310,260,"#f1e5ce");
+  const dining = addRoom("廚房與餐廳",470,120,300,260,"#dce8df");
+  const entry = addRoom("玄關",160,380,130,170,"#e8e8e1");
+  const hall = addRoom("走廊",290,380,480,60,"#e8e8e1");
+  const bedroom = addRoom("主臥",290,440,240,150,"#eadbc9");
+  const bathroom = addRoom("浴室",530,440,120,150,"#dce9ec");
+  const balcony = addRoom("陽台",650,440,120,150,"#dce8df");
+  for (const [room,side,offset,length,type,flip] of [
+    [entry,"bottom",65,45,"door",false],[entry,"right",30,40,"door",true],
+    [hall,"top",100,52,"door",true],[hall,"top",360,52,"door",false],
+    [bedroom,"top",205,44,"door",false],[bathroom,"top",35,40,"door",true],
+    [balcony,"top",60,40,"door",false],[living,"top",155,132,"window",false],
+    [dining,"top",180,116,"window",false],[bedroom,"bottom",115,110,"window",false],
+    [balcony,"bottom",60,80,"window",false]
+  ]) plan.openings.push({id:makeId(),room,side,offset,length,type,flip});
+  for (const [type,x,y,w,h,rotation] of [
+    ["sofa",190,170,120,54,0],["table",213,258,65,44,0],["cabinet",177,320,100,30,0],
+    ["table",530,223,122,76,0],["counter",501,133,124,40,0],["counter",722,135,40,122,90],
+    ["cabinet",172,421,83,28,0],["bed",320,451,123,105,90],["desk",453,514,62,38,0],
+    ["shower",585,526,56,55,0],["toilet",543,506,31,43,0],["cabinet",711,479,44,34,0]
+  ]) plan.items.push({id:makeId(),type,name:furniture[type].name,x,y,w,h,rotation});
+  for (const [title,body,x,y] of [
+    ["從玄關開始","一進門，鞋櫃和窄走道決定了每個人回家後的第一個動作。",229,482],
+    ["客廳的光","早晨的光從窗邊落下，照到沙發前。這裡也是家人最常停留的地方。",353,225],
+    ["廚房裡的早晨","早餐從流理臺轉到餐桌，住在同一個屋簷下的人在這裡短暫交會。",664,204],
+    ["把衣服曬到陽台","沿走廊往裡走，陽台接住了屋裡的家務，也讓人聽見街上的聲音。",692,547]
+  ]) plan.pins.push({id:makeId(),title,body,x,y});
+  return plan;
+}
+function validate(data) {
+  if (!data || data.version !== 1 || typeof data.title !== "string") throw Error("無法辨識此平面圖格式");
+  const result = blank();
+  result.title = data.title.slice(0,80);
+  const ids = new Set();
+  const limits = {rooms:100,openings:250,items:300,pins:100};
+  const readNumber = (value,min,max) => {
+    if (!Number.isFinite(value) || value < min || value > max) throw Error("檔案中的座標或尺寸超出圖面");
+    return value;
+  };
+  const str = (value,max) => {
+    if (typeof value !== "string") throw Error("檔案缺少文字欄位");
+    return value.slice(0,max);
+  };
+  for (const key of Object.keys(limits)) {
+    if (!Array.isArray(data[key]) || data[key].length > limits[key]) throw Error("檔案的物件清單格式有誤或超出數量上限");
+    for (const obj of data[key]) {
+      if (!obj || typeof obj.id !== "string" || !obj.id || obj.id.length > 120 || ids.has(obj.id)) throw Error("檔案的物件編號有誤");
+      const id = obj.id;
+      ids.add(id);
+      if (key === "openings") {
+        const room = result.rooms.find(r => r.id === obj.room);
+        if (!room || !["top","right","bottom","left"].includes(obj.side) || !["door","window"].includes(obj.type)) throw Error("門窗缺少對應的牆面");
+        const length = readNumber(obj.length,10,span(room,obj.side));
+        const offset = readNumber(obj.offset,length/2,span(room,obj.side)-length/2);
+        result[key].push({id,room:room.id,side:obj.side,type:obj.type,length,offset,flip:obj.flip === true});
+      } else if (key === "pins") {
+        result[key].push({id,x:readNumber(obj.x,0,W),y:readNumber(obj.y,0,H),title:str(obj.title,80),body:str(obj.body,5000)});
+      } else {
+        const min = key === "rooms" ? 30 : 10;
+        const w = readNumber(obj.w,min,W), h = readNumber(obj.h,min,H);
+        const shape = {id,x:readNumber(obj.x,0,W-w),y:readNumber(obj.y,0,H-h),w,h,name:str(obj.name,40)};
+        if (key === "rooms") {
+          shape.color = Object.hasOwn(roomColors,obj.color) ? obj.color : "#f1e5ce";
+        } else {
+          if (!Object.hasOwn(furniture,obj.type)) throw Error("檔案包含無法辨識的家具");
+          shape.type = obj.type;
+          shape.rotation = [0,90,180,270].includes(obj.rotation) ? obj.rotation : 0;
+        }
+        result[key].push(shape);
+      }
+    }
+  }
+  return result;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE);
+    if (raw) return validate(JSON.parse(raw));
+  } catch {}
+  return sample();
+}
+let plan = load(), selected = null, tool = "select", furnitureType = "sofa", preview = false;
+let drag = null, cursor = null, keyboardStart = null, textEdit = null;
+const past = [], future = [];
+function persist(message) {
+  try {
+    localStorage.setItem(STORAGE,JSON.stringify(plan));
+    status(message || "已自動儲存");
+  } catch {
+    status("無法自動儲存，請下載 JSON 保存。");
+  }
+}
+function status(message) { $("status").textContent = message; }
+function commit(before,message) {
+  if (JSON.stringify(before) === JSON.stringify(plan)) {
+    if (message) status(message);
+    return;
+  }
+  past.push(before);
+  if (past.length > 60) past.shift();
+  future.length = 0;
+  persist(message);
+  refresh();
+}
+function update(edit,message) {
+  const before = clone(plan);
+  edit();
+  commit(before,message);
+}
+function history(from,to,message) {
+  finishText();
+  if (!from.length || drag) return;
+  to.push(clone(plan));
+  plan = from.pop();
+  selected = null;
+  keyboardStart = null;
+  persist(message);
+  refresh();
+}
+function span(room,side) { return side === "left" || side === "right" ? room.h : room.w; }
+function horizontal(side) { return side === "top" || side === "bottom"; }
+function wall(room,side,offset) {
+  if (horizontal(side)) return {x:room.x+offset,y:room.y+(side==="bottom" ? room.h : 0)};
+  return {x:room.x+(side==="right" ? room.w : 0),y:room.y+offset};
+}
+function alignOpenings(room) {
+  for (const opening of plan.openings.filter(o => o.room === room.id)) {
+    const max = span(room,opening.side);
+    opening.length = Math.min(max,opening.length);
+    opening.offset = clamp(opening.offset,opening.length/2,max-opening.length/2);
+  }
+}
+function nearestWall(point,maxDistance=26) {
+  let best = null;
+  for (const room of plan.rooms) {
+    for (const side of ["top","right","bottom","left"]) {
+      const raw = horizontal(side) ? point.x-room.x : point.y-room.y;
+      const offset = clamp(raw,0,span(room,side));
+      const p = wall(room,side,offset);
+      const distance = Math.hypot(point.x-p.x,point.y-p.y);
+      if (distance <= maxDistance && (!best || distance < best.distance)) best = {room,side,offset,distance};
+    }
+  }
+  return best;
+}
+function object(id=selected) {
+  for (const key of ["pins","openings","items","rooms"]) {
+    const value = plan[key].find(entry => entry.id === id);
+    if (value) return {key,value};
+  }
+  return null;
+}
+function rounded(c,x,y,w,h,r) { c.beginPath(); c.roundRect(x,y,w,h,r); }
+function rectangle(c,x,y,w,h,fill,stroke,r=0) {
+  rounded(c,x,y,w,h,r);
+  if (fill) {c.fillStyle=fill;c.fill();}
+  if (stroke) {c.strokeStyle=stroke;c.stroke();}
+}
+function line(c,x1,y1,x2,y2) { c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke(); }
+function drawFurniture(c,item) {
+  const {x,y,w,h,rotation,type} = item;
+  c.save();
+  c.translate(x+w/2,y+h/2);
+  c.rotate(rotation*Math.PI/180);
+  const a = rotation%180 ? h : w, b = rotation%180 ? w : h;
+  c.scale(a/100,b/100);
+  c.translate(-50,-50);
+  c.lineWidth = 1.5;
+  const stroke = "#53665a";
+  const rect = (x,y,w,h,fill,r=4) => rectangle(c,x,y,w,h,fill,stroke,r);
+  switch (type) {
+    case "sofa":
+      rect(1,3,98,94,"#96ac9b",7);
+      rect(13,24,36,65,"#c5d3c4",5);
+      rect(51,24,36,65,"#c5d3c4",5);
+      rect(8,8,84,16,"#aabbab",4);
+      break;
+    case "bed":
+      rect(2,2,96,96,"#c0a996");
+      rect(7,9,86,84,"#f8f4e8");
+      rect(12,13,35,18,"#fff");
+      rect(53,13,35,18,"#fff");
+      rect(8,35,84,56,"#c5d4c5");
+      break;
+    case "table":
+      for (const x of [22,59]) {
+        rect(x,1,19,20,"#dfd2b2");
+        rect(x,79,19,20,"#dfd2b2");
+      }
+      rect(8,12,84,76,"#c9aa80",10);
+      break;
+    case "desk":
+      rect(35,62,30,35,"#c4d1c3",8);
+      rect(2,2,96,68,"#d9bf9b");
+      rect(16,10,32,22,"#ecede4");
+      break;
+    case "cabinet":
+      rect(1,2,98,96,"#d7c5a9");
+      c.strokeStyle=stroke;
+      line(c,50,6,50,94);
+      line(c,36,50,44,50);
+      line(c,56,50,64,50);
+      break;
+    case "counter":
+      rect(1,2,98,96,"#e9ece2");
+      rect(9,16,34,68,"#bccfcb",8);
+      rect(62,12,30,76,"#ced6cf",3);
+      c.strokeStyle=stroke;
+      for (const [x,y] of [[70,34],[85,34],[70,67],[85,67]]) {c.beginPath();c.ellipse(x,y,4.8,13,0,0,Math.PI*2);c.stroke();}
+      break;
+    case "toilet":
+      rect(8,2,84,28,"#f8faf5",9);
+      c.beginPath();c.ellipse(50,59,37,37,0,0,Math.PI*2);c.fillStyle="#f8faf5";c.fill();c.strokeStyle=stroke;c.stroke();
+      c.beginPath();c.ellipse(50,61,22,25,0,0,Math.PI*2);c.stroke();
+      break;
+    case "shower":
+      rect(1,2,98,96,"#e9f4f3");
+      c.strokeStyle="#718c88";
+      line(c,7,93,50,50);line(c,93,93,50,50);line(c,7,7,50,50);line(c,93,7,50,50);
+      rect(44,44,12,12,"#c3d4d0",3);
+      break;
+  }
+  c.restore();
+}
+function drawOpening(c,opening) {
+  const room = plan.rooms.find(r => r.id === opening.room);
+  const p = wall(room,opening.side,opening.offset);
+  const angle = horizontal(opening.side) ? 0 : Math.PI/2;
+  const inward = ["top","right"].includes(opening.side) ? 1 : -1;
+  const l = opening.length;
+  c.save();
+  c.translate(p.x,p.y);
+  c.rotate(angle);
+  c.lineCap="butt";
+  c.strokeStyle=room.color;
+  c.lineWidth=6;
+  line(c,-l/2,0,l/2,0);
+  if (opening.type === "window") {
+    c.strokeStyle="#527c81";
+    c.lineWidth=1.6;
+    line(c,-l/2,-2,l/2,-2);line(c,-l/2,2,l/2,2);
+    line(c,-l/2,-3,-l/2,3);line(c,l/2,-3,l/2,3);
+  } else {
+    const hinge = opening.flip ? l/2 : -l/2;
+    c.translate(hinge,0);
+    c.scale(opening.flip ? -1 : 1,inward);
+    c.lineWidth=1.15;c.strokeStyle="#788479";
+    c.beginPath();c.arc(0,0,l,0,Math.PI/2);c.stroke();
+    c.lineWidth=2;c.strokeStyle="#48574e";line(c,0,0,0,l);
+  }
+  c.restore();
+}
+function drawPin(c,pin,index,active) {
+  c.beginPath();c.arc(pin.x,pin.y,active ? 17 : 14,0,Math.PI*2);
+  c.fillStyle=active ? "#803623" : "#a7442c";c.fill();
+  c.strokeStyle="#fff";c.lineWidth=2.5;c.stroke();
+  c.font="700 13px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#fff";
+  c.fillText(String(index+1),pin.x,pin.y);
+}
+function draw(c,{grid=true,pins=true,editor=false}={}) {
+  c.clearRect(0,0,W,H);
+  c.fillStyle="#fbfcf8";c.fillRect(0,0,W,H);
+  if (grid) {
+    for (let x=0;x<=W;x+=GRID) {
+      c.lineWidth=1;c.strokeStyle=x%50===0?"#dce4d9":"#edf1ea";line(c,x+.5,0,x+.5,H);
+    }
+    for (let y=0;y<=H;y+=GRID) {
+      c.lineWidth=1;c.strokeStyle=y%50===0?"#dce4d9":"#edf1ea";line(c,0,y+.5,W,y+.5);
+    }
+  }
+  for (const r of plan.rooms) rectangle(c,r.x,r.y,r.w,r.h,r.color,null);
+  c.lineWidth=5;
+  for (const r of plan.rooms) rectangle(c,r.x,r.y,r.w,r.h,null,"#38463e");
+  plan.openings.forEach(opening => drawOpening(c,opening));
+  plan.items.forEach(item => drawFurniture(c,item));
+  c.font="650 16px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
+  for (const r of plan.rooms) {
+    const x=r.x+r.w/2,y=r.y+Math.min(r.h/2,34);
+    if (!r.name.trim() || r.w < 36) continue;
+    const width=Math.min(r.w-12,c.measureText(r.name).width+14);
+    rectangle(c,x-width/2,y-12,width,24,r.color,null,3);
+    c.fillStyle="#25382e";c.fillText(r.name,x,y,width-7);
+  }
+  if (pins) plan.pins.forEach((pin,index) => drawPin(c,pin,index,(editor || preview) && pin.id===selected));
+  if (!editor) return;
+  const item = object();
+  c.lineWidth=2;
+  c.setLineDash([5,4]);
+  if (item?.key==="rooms" || item?.key==="items") {
+    const r=item.value;
+    rectangle(c,r.x-2,r.y-2,r.w+4,r.h+4,null,"#24634d");
+    c.setLineDash([]);
+    rectangle(c,r.x+r.w-5,r.y+r.h-5,10,10,"#fff","#24634d",2);
+  }
+  if (item?.key==="openings") {
+    const o=item.value,p=wall(plan.rooms.find(r=>r.id===o.room),o.side,o.offset);
+    rectangle(c,p.x-11,p.y-11,22,22,null,"#24634d",3);
+  }
+  c.setLineDash([]);
+  const first = drag?.kind==="room" ? drag.start : keyboardStart;
+  if (first && cursor) {
+    const box = roomBox(first,cursor);
+    c.lineWidth=2;
+    rectangle(c,box.x,box.y,box.w,box.h,"#40825a2d","#24634d");
+  }
+  if (cursor?.keyboard) {
+    c.strokeStyle="#1b6549";c.lineWidth=2;
+    line(c,cursor.x-8,cursor.y,cursor.x+8,cursor.y);
+    line(c,cursor.x,cursor.y-8,cursor.x,cursor.y+8);
+  }
+}
+function renderCanvas() {
+  const ratio = Math.max(1,Math.min(3,window.devicePixelRatio || 1));
+  if (canvas.width !== W*ratio || canvas.height !== H*ratio) {
+    canvas.width = W*ratio;
+    canvas.height = H*ratio;
+  }
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  draw(ctx,{grid:!preview,editor:!preview});
+}
+function labelFor(key,value) {
+  if (key==="pins") return value.title || "未命名敘事點";
+  if (key==="openings") return `${value.type==="door" ? "門" : "窗"} · ${plan.rooms.find(r=>r.id===value.room)?.name || "房間"}`;
+  return value.name || (key==="rooms" ? "未命名房間" : furniture[value.type].name);
+}
+function button(text,action) {
+  const b=document.createElement("button");
+  b.type="button";b.textContent=text;b.addEventListener("click",action);
+  return b;
+}
+function editText(input,value,assign) {
+  input.value=value;
+  input.addEventListener("input",()=>{
+    if (!textEdit) textEdit=clone(plan);
+    assign(input.value);
+    renderCanvas();
+    for (const b of $("objects").children) {
+      const entry=object(b.dataset.id);
+      if (entry) b.textContent=labelFor(entry.key,entry.value);
+    }
+  });
+  input.addEventListener("blur",finishText);
+}
+function finishText() {
+  if (!textEdit) return;
+  const before=textEdit;
+  textEdit=null;
+  if (JSON.stringify(before)===JSON.stringify(plan)) return;
+  past.push(before);
+  if (past.length>60) past.shift();
+  future.length=0;
+  persist();
+  updateHistoryButtons();
+}
+function field(parent,label,input) {
+  const wrapper=document.createElement("label");
+  const caption=document.createElement("span");
+  caption.textContent=label;
+  wrapper.className="field";
+  wrapper.append(caption,input);
+  parent.append(wrapper);
+}
+function textField(parent,label,value,max,assign,multiline=false) {
+  const input=document.createElement(multiline ? "textarea" : "input");
+  input.maxLength=max;
+  editText(input,value,assign);
+  field(parent,label,input);
+}
+function numberField(parent,label,value,min,max,assign) {
+  const input=document.createElement("input");
+  input.type="number";input.min=min;input.max=max;input.step="any";input.value=value;
+  input.addEventListener("change",()=>{
+    if (!Number.isFinite(input.valueAsNumber)) {input.value=value;return;}
+    const next=clamp(input.valueAsNumber,min,max);
+    input.value=next;
+    update(()=>assign(next),"已更新物件");
+  });
+  field(parent,label,input);
+}
+function choice(parent,label,options,value,assign) {
+  const select=document.createElement("select");
+  for (const [key,name] of Object.entries(options)) select.add(new Option(name,key));
+  select.value=value;
+  select.addEventListener("change",()=>update(()=>assign(select.value),"已更新物件"));
+  field(parent,label,select);
+}
+function movePin(index,amount) {
+  update(()=>{
+    const target=index+amount;
+    [plan.pins[index],plan.pins[target]]=[plan.pins[target],plan.pins[index]];
+  },"已調整敘事順序");
+}
+function removeSelected() {
+  const entry=object();
+  if (!entry) return;
+  update(()=>{
+    plan[entry.key]=plan[entry.key].filter(o=>o.id!==entry.value.id);
+    if (entry.key==="rooms") plan.openings=plan.openings.filter(o=>o.room!==entry.value.id);
+    selected=null;
+  },"已刪除物件");
+}
+function renderProperties() {
+  const panel=$("properties");
+  panel.replaceChildren();
+  const entry=object();
+  if (!entry) {
+    const p=document.createElement("p");
+    p.className="hint";p.textContent="選取圖面上的房間、門窗、家具或敘事點。";
+    panel.append(p);return;
+  }
+  const {key,value:o}=entry;
+  const kind=document.createElement("p");
+  kind.className="selected-kind";
+  kind.textContent={rooms:"房間",items:"家具",openings:o.type==="door" ? "門" : "窗",pins:"敘事點"}[key];
+  panel.append(kind);
+  if (key==="pins") {
+    textField(panel,"段落標題",o.title,80,v=>{o.title=v;});
+    textField(panel,"段落內容",o.body,5000,v=>{o.body=v;},true);
+  } else if (key!=="openings") {
+    textField(panel,"名稱",o.name,40,v=>{o.name=v;});
+  }
+  const fields=document.createElement("div");
+  fields.className="fields";
+  panel.append(fields);
+  if (key==="openings") {
+    const room=plan.rooms.find(r=>r.id===o.room);
+    const max=span(room,o.side);
+    numberField(fields,"沿牆位置",o.offset,o.length/2,max-o.length/2,v=>{o.offset=v;});
+    numberField(fields,"寬度",o.length,10,max,v=>{o.length=v;alignOpenings(room);});
+    if (o.type==="door") choice(panel,"門軸位置",{normal:"起點側",flip:"終點側"},o.flip?"flip":"normal",v=>{o.flip=v==="flip";});
+  } else {
+    numberField(fields,"X",o.x,key==="pins"?14:0,key==="pins"?W-14:W-o.w,v=>{o.x=v;});
+    numberField(fields,"Y",o.y,key==="pins"?14:0,key==="pins"?H-14:H-o.h,v=>{o.y=v;});
+    if (key!=="pins") {
+      const min=key==="rooms"?30:10;
+      numberField(fields,"寬",o.w,min,W-o.x,v=>{o.w=v;if(key==="rooms")alignOpenings(o);});
+      numberField(fields,"深",o.h,min,H-o.y,v=>{o.h=v;if(key==="rooms")alignOpenings(o);});
+    }
+  }
+  if (key==="rooms") choice(panel,"房間底色",roomColors,o.color,v=>{o.color=v;});
+  if (key==="items") {
+    panel.append(button("旋轉 90°",()=>{
+      if (o.w>H) {status("家具太長，無法在圖面內旋轉。");return;}
+      update(()=>{
+        const centerX=o.x+o.w/2,centerY=o.y+o.h/2;
+        [o.w,o.h]=[o.h,o.w];
+        o.x=clamp(centerX-o.w/2,0,W-o.w);o.y=clamp(centerY-o.h/2,0,H-o.h);
+        o.rotation=(o.rotation+90)%360;
+      },"已旋轉家具");
+    }));
+  }
+  if (key==="pins") {
+    const index=plan.pins.indexOf(o);
+    const up=button("往前一段",()=>movePin(index,-1));
+    const down=button("往後一段",()=>movePin(index,1));
+    up.disabled=index===0;down.disabled=index===plan.pins.length-1;
+    const row=document.createElement("div");
+    row.className="inline";row.append(up,down);panel.append(row);
+  }
+  const remove=button("刪除物件",removeSelected);
+  remove.className="danger";remove.style.marginTop="10px";panel.append(remove);
+}
+function choose(id) {
+  finishText();
+  selected=id;
+  refresh();
+}
+function renderObjects() {
+  const list=$("objects");
+  list.replaceChildren();
+  for (const key of ["pins","rooms","items","openings"]) {
+    for (const value of plan[key]) {
+      const b=button(labelFor(key,value),()=>choose(value.id));
+      b.dataset.id=value.id;b.setAttribute("aria-pressed",value.id===selected);
+      list.append(b);
+    }
+  }
+  if (!list.children.length) {
+    const p=document.createElement("p");
+    p.className="hint";p.textContent="圖面目前沒有物件。";list.append(p);
+  }
+}
+function storyButton(pin,index,action) {
+  const b=button(pin.title || "未命名敘事點",action);
+  const badge=document.createElement("span");
+  badge.className="badge";badge.textContent=index+1;
+  b.prepend(badge);
+  return b;
+}
+function renderStory() {
+  const list=$("story-list"), content=$("story-content");
+  list.replaceChildren();content.replaceChildren();
+  if (!plan.pins.length) {content.textContent="可切回編輯平面圖，在圖面加入敘事點。";return;}
+  const index=Math.max(0,plan.pins.findIndex(p=>p.id===selected));
+  plan.pins.forEach((pin,i)=>{
+    const b=storyButton(pin,i,()=>choose(pin.id));
+    b.setAttribute("aria-pressed",i===index);
+    if (i===index) b.setAttribute("aria-current","step");
+    list.append(b);
+  });
+  const pin=plan.pins[index];
+  const heading=document.createElement("h3");
+  heading.className="story-title";heading.textContent=pin.title || "未命名敘事點";
+  const body=document.createElement("p");
+  body.className="story-body";body.textContent=pin.body || "這個敘事點還沒有段落內容。";
+  const nav=document.createElement("div");
+  nav.className="inline spaced";
+  const prev=button("上一段",()=>choose(plan.pins[index-1].id));
+  const next=button("下一段",()=>choose(plan.pins[index+1].id));
+  prev.disabled=index===0;next.disabled=index===plan.pins.length-1;
+  nav.append(prev,next);content.append(heading,body,nav);
+}
+function updateHistoryButtons() {
+  $("undo").disabled=!past.length || preview;
+  $("redo").disabled=!future.length || preview;
+}
+function refresh() {
+  if (document.activeElement!==$("title")) $("title").value=plan.title;
+  $("title").readOnly=preview;
+  $("edit").setAttribute("aria-pressed",!preview);
+  $("preview").setAttribute("aria-pressed",preview);
+  $("edit-panel").hidden=preview;$("story-panel").hidden=!preview;
+  $("tools").inert=preview;
+  $("board-mode").textContent=preview ? "點選編號閱讀段落" : "格線吸附";
+  $("counts").textContent=`${plan.rooms.length} 間房間 · ${plan.pins.length} 個敘事點`;
+  $("tool-hint").textContent=toolHints[tool];
+  for (const b of document.querySelectorAll("[data-tool]")) {
+    b.setAttribute("aria-pressed",b.dataset.tool===tool && (!b.dataset.type || b.dataset.type===furnitureType));
+  }
+  updateHistoryButtons();
+  renderCanvas();
+  if (preview) renderStory();
+  else {renderProperties();renderObjects();}
+}
+function useTool(next,type=furnitureType) {
+  finishText();
+  tool=next;furnitureType=type;keyboardStart=null;cursor=null;
+  status(toolHints[tool]);
+  refresh();
+}
+function setPreview(value) {
+  finishText();
+  preview=value;keyboardStart=null;cursor=null;
+  if (preview && object()?.key!=="pins") selected=plan.pins[0]?.id || null;
+  if (!preview) tool="select";
+  status(preview ? "依序閱讀，或點圖面上的敘事點。" : toolHints.select);
+  refresh();
+}
+function point(event) {
+  const r=canvas.getBoundingClientRect();
+  return {x:clamp((event.clientX-r.left)*W/r.width,0,W),y:clamp((event.clientY-r.top)*H/r.height,0,H)};
+}
+function nearPin(p) { return [...plan.pins].reverse().find(o=>Math.hypot(o.x-p.x,o.y-p.y)<=18); }
+function hit(p) {
+  const pin=nearPin(p);
+  if (pin) return pin.id;
+  for (const o of [...plan.openings].reverse()) {
+    const a=wall(plan.rooms.find(r=>r.id===o.room),o.side,o.offset);
+    if (horizontal(o.side) ? Math.abs(a.x-p.x)<=o.length/2+6 && Math.abs(a.y-p.y)<=10
+      : Math.abs(a.y-p.y)<=o.length/2+6 && Math.abs(a.x-p.x)<=10) return o.id;
+  }
+  for (const o of [...plan.items].reverse().concat([...plan.rooms].reverse())) {
+    if (p.x>=o.x && p.x<=o.x+o.w && p.y>=o.y && p.y<=o.y+o.h) return o.id;
+  }
+  return null;
+}
+function roomBox(a,b) {
+  const x1=snap(a.x),x2=snap(b.x),y1=snap(a.y),y2=snap(b.y);
+  return {x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)};
+}
+function addRoom(start,end) {
+  const box=roomBox(start,end);
+  if (box.w<30 || box.h<30) {status("請拖曳至少 3 格寬、3 格深。");renderCanvas();return;}
+  if (plan.rooms.length>=100) {status("已達 100 間房間上限。");renderCanvas();return;}
+  update(()=>{
+    selected=makeId();
+    plan.rooms.push({id:selected,name:"房間 "+(plan.rooms.length+1),...box,color:"#f1e5ce"});
+    tool="select";
+  },"已新增房間");
+}
+function place(p) {
+  const id=makeId();
+  if (tool==="pin") {
+    if (plan.pins.length>=100) {status("已達 100 個敘事點上限。");return;}
+    update(()=>{
+      plan.pins.push({id,x:clamp(snap(p.x),14,W-14),y:clamp(snap(p.y),14,H-14),title:"段落 "+(plan.pins.length+1),body:""});
+      selected=id;tool="select";
+    },"已新增敘事點");
+  }
+  if (tool==="furniture") {
+    if (plan.items.length>=300) {status("已達 300 件家具上限。");return;}
+    const {w,h,name}=furniture[furnitureType];
+    update(()=>{
+      plan.items.push({id,type:furnitureType,name,w,h,x:clamp(snap(p.x-w/2),0,W-w),y:clamp(snap(p.y-h/2),0,H-h),rotation:0});
+      selected=id;tool="select";
+    },"已放置家具");
+  }
+  if (tool==="door" || tool==="window") {
+    if (plan.openings.length>=250) {status("已達 250 組門窗上限。");return;}
+    const edge=nearestWall(p);
+    if (!edge) {status("請點選房間的牆邊。");return;}
+    const {room,side,offset}=edge,max=span(room,side);
+    const length=Math.min(max,tool==="door"?50:90);
+    update(()=>{
+      plan.openings.push({id,room:room.id,side,offset:clamp(snap(offset),length/2,max-length/2),length,type:tool,flip:false});
+      selected=id;tool="select";
+    },"已放置門窗");
+  }
+}
+function moveObject(key,o,original,dx,dy) {
+  if (key==="openings") {
+    const room=plan.rooms.find(r=>r.id===o.room), half=o.length/2;
+    o.offset=clamp(original.offset+snap(horizontal(o.side)?dx:dy),half,span(room,o.side)-half);
+    return;
+  }
+  const margin=key==="pins" ? 14 : 0;
+  o.x=clamp(original.x+snap(dx),margin,W-(o.w || margin));
+  o.y=clamp(original.y+snap(dy),margin,H-(o.h || margin));
+}
+canvas.addEventListener("pointerdown",e=>{
+  if (e.button!==0 || drag) return;
+  finishText();keyboardStart=null;
+  canvas.focus({preventScroll:true});
+  const p=point(e);
+  cursor=p;
+  if (preview) {const pin=nearPin(p);if(pin)choose(pin.id);return;}
+  if (tool==="room") drag={kind:"room",start:p,pointer:e.pointerId};
+  else if (tool==="select") {
+    const current=object();
+    const r=current?.value;
+    const resize=r?.w && Math.abs(p.x-r.x-r.w)<=12 && Math.abs(p.y-r.y-r.h)<=12;
+    if (!resize) selected=hit(p);
+    const entry=object();
+    if (entry) drag={kind:resize?"resize":"move",...entry,start:p,before:clone(plan),original:clone(entry.value),pointer:e.pointerId};
+    refresh();
+  } else {
+    place(p);return;
+  }
+  if (drag) canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+  if (!drag || drag.pointer!==e.pointerId) return;
+  cursor=point(e);
+  const dx=cursor.x-drag.start.x,dy=cursor.y-drag.start.y;
+  if (drag.kind==="move") moveObject(drag.key,drag.value,drag.original,dx,dy);
+  if (drag.kind==="resize") {
+    const o=drag.value,min=drag.key==="rooms"?30:10;
+    o.w=clamp(drag.original.w+snap(dx),min,W-o.x);o.h=clamp(drag.original.h+snap(dy),min,H-o.y);
+  }
+  renderCanvas();
+});
+canvas.addEventListener("pointerup",e=>{
+  if (!drag || drag.pointer!==e.pointerId) return;
+  const done=drag;
+  drag=null;
+  cursor=point(e);
+  if (done.kind==="room") addRoom(done.start,cursor);
+  else {
+    if (done.kind==="resize" && done.key==="rooms") alignOpenings(done.value);
+    commit(done.before,done.kind==="resize"?"已調整尺寸":"已移動物件");
+  }
+  renderCanvas();
+});
+function cancelDrag(e) {
+  if (!drag || drag.pointer!==e.pointerId) return;
+  if (drag.before) plan=drag.before;
+  drag=null;cursor=null;refresh();
+}
+canvas.addEventListener("pointercancel",cancelDrag);
+canvas.addEventListener("lostpointercapture",cancelDrag);
+canvas.addEventListener("keydown",e=>{
+  if (drag) return;
+  const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if (e.key==="Escape") {keyboardStart=null;cursor=null;renderCanvas();return;}
+  if (!dirs[e.key] && e.key!=="Enter") return;
+  e.preventDefault();
+  if (preview) {
+    if (dirs[e.key] && plan.pins.length) {
+      const i=plan.pins.findIndex(p=>p.id===selected);
+      choose(plan.pins[clamp(i+dirs[e.key][0]+dirs[e.key][1],0,plan.pins.length-1)].id);
+    }
+    return;
+  }
+  if (!cursor?.keyboard) cursor={x:W/2,y:H/2,keyboard:true};
+  if (dirs[e.key]) {
+    const [dx,dy]=dirs[e.key];
+    cursor.x=clamp(cursor.x+GRID*dx,0,W);cursor.y=clamp(cursor.y+GRID*dy,0,H);
+  } else if (tool==="room") {
+    if (keyboardStart) {const start=keyboardStart;keyboardStart=null;addRoom(start,cursor);}
+    else {keyboardStart={...cursor};status("使用方向鍵調整房間範圍，再按 Enter 完成。");}
+  } else if (tool==="select") choose(hit(cursor));
+  else place(cursor);
+  renderCanvas();
+});
+canvas.addEventListener("blur",()=>{if(cursor?.keyboard){cursor=null;keyboardStart=null;renderCanvas();}});
+function imageCanvas() {
+  const output=document.createElement("canvas");
+  output.width=W*2;output.height=H*2;
+  const target=output.getContext("2d");
+  target.scale(2,2);
+  draw(target,{grid:false,pins:false});
+  return output;
+}
+function download(suffix,blob) {
+  finishText();
+  const name=(plan.title.trim() || "居家平面圖").replace(/[<>:"/\\|?*\u0000-\u001f]/g,"_");
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name+suffix;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
+}
+function exportStory() {
+  finishText();
+  if (!plan.pins.length) {status("請先加入至少一個敘事點，再匯出網頁。");return;}
+  const title=escapeHTML(plan.title.trim() || "居家平面圖");
+  const image=imageCanvas().toDataURL("image/png");
+  const pins=plan.pins.map((pin,i)=>{
+    const heading=escapeHTML(pin.title || `段落 ${i+1}`);
+    return `<a class="pin" style="left:${100*pin.x/W}%;top:${100*pin.y/H}%" href="#scene-${i+1}" aria-label="${i+1} ${heading}">${i+1}</a>`;
+  }).join("\n");
+  const sections=plan.pins.map((pin,i)=>`<section id="scene-${i+1}" class="scene"><h2><span class="number">${i+1}</span> ${escapeHTML(pin.title || `段落 ${i+1}`)}</h2>
+<p>${escapeHTML(pin.body)}</p>
+<nav aria-label="段落導覽">${i>0?`<a href="#scene-${i}">上一段</a>`:""}${i<plan.pins.length-1?`<a href="#scene-${i+2}">下一段</a>`:""}</nav>
+</section>`).join("\n");
+  const html=`<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+*{box-sizing:border-box}html{background:#f7f8f4;color:#202a26;font:16px/1.7 "PingFang TC",system-ui,sans-serif;scroll-behavior:smooth}
+body{margin:0}header,main{max-width:1240px;margin:auto;padding:16px clamp(12px,4vw,50px)}header{padding-top:32px}h1{margin:0;font-size:clamp(27px,5vw,52px);line-height:1.2;overflow-wrap:anywhere}main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+figure{margin:0;position:sticky;top:14px;background:#fbfcf8;border:1px solid #cfd7cc;border-radius:8px}.map{position:relative}.map img{display:block;width:100%;height:auto;border-radius:8px}.pin,.number{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#a7442c;color:#fff;font:700 13px system-ui}.pin{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff;text-decoration:none}.pin[aria-current=location],.pin:hover{background:#692a1b;outline:2px solid #692a1b}.scene{background:#fff;padding:18px;border-radius:8px;border:1px solid #dbe0d7;scroll-margin-top:16px;margin-bottom:12px}.scene:target{border-color:#a7442c}.scene h2{font-size:21px;line-height:1.4;margin:0;overflow-wrap:anywhere}.scene p{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 16px}.scene nav{display:flex;gap:14px}.scene a{color:#254d3d}a:focus-visible{outline:2px solid #254d3d;outline-offset:3px}
+@media(max-width:700px){main{grid-template-columns:1fr;gap:12px}figure{position:relative;top:auto}.pin,.number{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<body>
+<header><h1>${title}</h1></header>
+<main>
+<figure aria-label="居家平面圖與敘事點"><div class="map"><img src="${image}" width="${W}" height="${H}" alt="居家平面圖">${pins}</div></figure>
+<article aria-label="敘事段落">${sections}</article>
+</main>
+<script>
+const marks = [...document.querySelectorAll(".pin")];
+function highlight() {
+  const active = location.hash || "#scene-1";
+  for (const mark of marks) {
+    if (mark.hash === active) mark.setAttribute("aria-current","location");
+    else mark.removeAttribute("aria-current");
+  }
+}
+addEventListener("hashchange",highlight);
+highlight();
+<\/script>
+</body>
+</html>`;
+  download("-敘事.html",new Blob([html],{type:"text/html;charset=utf-8"}));
+  status("已匯出可單獨開啟的敘事網頁。");
+}
+for (const [type,config] of Object.entries(furniture)) {
+  const b=button(config.name,()=>useTool("furniture",type));
+  b.dataset.tool="furniture";b.dataset.type=type;
+  $("furniture-tools").append(b);
+}
+for (const b of $("tools").querySelectorAll(".tool-list [data-tool]")) b.addEventListener("click",()=>useTool(b.dataset.tool));
+editText($("title"),plan.title,v=>{plan.title=v;});
+$("edit").addEventListener("click",()=>setPreview(false));
+$("preview").addEventListener("click",()=>setPreview(true));
+$("undo").addEventListener("click",()=>history(past,future,"已復原"));
+$("redo").addEventListener("click",()=>history(future,past,"已重做"));
+$("new-plan").addEventListener("click",()=>{
+  $("new-dialog").returnValue="";
+  $("new-dialog").showModal();
+});
+$("new-dialog").addEventListener("close",()=>{
+  const action=$("new-dialog").returnValue;
+  if (!["blank","sample"].includes(action)) return;
+  setPreview(false);
+  update(()=>{plan=action==="blank"?blank():sample();selected=null;},"已載入平面圖");
+});
+$("import").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async ()=>{
+  const file=$("file").files[0];$("file").value="";
+  if (!file) return;
+  try {
+    if (file.size>4*1024*1024) throw Error("檔案大小超過 4 MB");
+    const data=validate(JSON.parse(await file.text()));
+    setPreview(false);
+    update(()=>{plan=data;selected=null;},"已匯入平面圖");
+  } catch (error) {
+    status(error instanceof SyntaxError ? "匯入失敗，請選擇有效的 JSON 檔案。" : "匯入失敗，"+error.message+"。");
+  }
+});
+$("save").addEventListener("click",()=>{
+  download(".json",new Blob([JSON.stringify(plan,null,2)],{type:"application/json;charset=utf-8"}));
+  status("已下載可再次匯入的 JSON。");
+});
+$("export-image").addEventListener("click",()=>{
+  imageCanvas().toBlob(blob=>{
+    if (!blob) {status("無法產生 PNG。");return;}
+    download("-底圖.png",blob);
+    status("已下載平面圖底圖。");
+  },"image/png");
+});
+$("export-story").addEventListener("click",exportStory);
+document.addEventListener("keydown",e=>{
+  if (e.target.closest("input,textarea,select,dialog") || preview || drag) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="z") {
+    e.preventDefault();
+    if (e.shiftKey) history(future,past,"已重做");else history(past,future,"已復原");
+  }
+  if ((e.key==="Delete" || e.key==="Backspace") && selected && e.target===canvas) {
+    e.preventDefault();removeSelected();
+  }
+});
+window.addEventListener("pagehide",finishText);
+window.addEventListener("resize",renderCanvas);
+refresh();
+status("可從公寓範例開始編輯，也可新建空白平面圖。");
+</script>
+</body>
+</html>
